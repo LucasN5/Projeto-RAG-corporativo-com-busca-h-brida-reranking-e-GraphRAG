@@ -1,0 +1,408 @@
+{
+  "company": {
+    "name": "Nexora Logística S.A.",
+    "segment": "Transporte rodoviário de cargas e armazenagem",
+    "headquarters": "Campinas/SP",
+    "founded_year": 2009
+  },
+  "areas": [
+    {"id": "RH", "name": "Recursos Humanos"},
+    {"id": "FIN", "name": "Financeiro"},
+    {"id": "TI", "name": "Tecnologia da Informação"},
+    {"id": "COMP", "name": "Compras"},
+    {"id": "JUR", "name": "Jurídico"}
+  ],
+  "people": [
+    {"id": "P01", "name": "Mariana Albuquerque", "role": "Diretora de Recursos Humanos", "area_id": "RH", "manager_id": null},
+    {"id": "P02", "name": "Ricardo Tavares", "role": "Gerente de Remuneração e Benefícios", "area_id": "RH", "manager_id": "P01"},
+    {"id": "P03", "name": "Juliana Freitas", "role": "Analista de RH Sênior", "area_id": "RH", "manager_id": "P02"},
+    {"id": "P04", "name": "Thiago Moraes", "role": "Analista de Recrutamento e Seleção", "area_id": "RH", "manager_id": "P02"},
+    {"id": "P05", "name": "Carlos Eduardo Lima", "role": "Diretor Financeiro (CFO)", "area_id": "FIN", "manager_id": null},
+    {"id": "P06", "name": "Fernanda Rocha", "role": "Controller", "area_id": "FIN", "manager_id": "P05"},
+    {"id": "P07", "name": "Bruno Siqueira", "role": "Gerente de Tesouraria", "area_id": "FIN", "manager_id": "P05"},
+    {"id": "P08", "name": "Larissa Mendes", "role": "Analista Contábil", "area_id": "FIN", "manager_id": "P06"},
+    {"id": "P09", "name": "André Kobayashi", "role": "Diretor de Tecnologia da Informação", "area_id": "TI", "manager_id": null},
+    {"id": "P10", "name": "Patrícia Nogueira", "role": "Gerente de Infraestrutura", "area_id": "TI", "manager_id": "P09"},
+    {"id": "P11", "name": "Rafael Duarte", "role": "Coordenador de Segurança da Informação", "area_id": "TI", "manager_id": "P09"},
+    {"id": "P12", "name": "Camila Barros", "role": "Analista de Sistemas", "area_id": "TI", "manager_id": "P10"},
+    {"id": "P13", "name": "Gustavo Pereira", "role": "Diretor de Compras", "area_id": "COMP", "manager_id": null},
+    {"id": "P14", "name": "Renata Carvalho", "role": "Gerente de Suprimentos", "area_id": "COMP", "manager_id": "P13"},
+    {"id": "P15", "name": "Diego Fonseca", "role": "Comprador Sênior", "area_id": "COMP", "manager_id": "P14"},
+    {"id": "P16", "name": "Aline Santos", "role": "Analista de Compras", "area_id": "COMP", "manager_id": "P14"},
+    {"id": "P17", "name": "Helena Vasconcelos", "role": "Diretora Jurídica", "area_id": "JUR", "manager_id": null},
+    {"id": "P18", "name": "Marcelo Antunes", "role": "Advogado Sênior de Contratos", "area_id": "JUR", "manager_id": "P17"},
+    {"id": "P19", "name": "Beatriz Lopes", "role": "Analista de Compliance e Encarregada de Dados (DPO)", "area_id": "JUR", "manager_id": "P17"},
+    {"id": "P20", "name": "Felipe Ramos", "role": "Advogado Trabalhista", "area_id": "JUR", "manager_id": "P17"}
+  ],
+  "suppliers": [
+    {"id": "F01", "name": "TransLog Frotas Ltda.", "service": "Locação de frota de caminhões e veículos utilitários com manutenção"},
+    {"id": "F02", "name": "Combustíveis Rota Sul S.A.", "service": "Fornecimento de óleo diesel e Arla 32 para a frota"},
+    {"id": "F03", "name": "NuvemCerta Tecnologia Ltda.", "service": "Hospedagem em nuvem, backup e recuperação de desastres"},
+    {"id": "F04", "name": "Segurança Alfa Vigilância Ltda.", "service": "Vigilância patrimonial dos centros de distribuição"},
+    {"id": "F05", "name": "Benefícios Mais Ltda.", "service": "Vale-refeição e vale-alimentação"},
+    {"id": "F06", "name": "SaúdeVida Planos de Saúde S.A.", "service": "Plano de saúde e odontológico corporativo"},
+    {"id": "F07", "name": "Prisma Auditores Independentes", "service": "Auditoria externa das demonstrações financeiras"},
+    {"id": "F08", "name": "CodeBridge Sistemas Ltda.", "service": "Desenvolvimento e manutenção do sistema de gestão de armazém (WMS)"},
+    {"id": "F09", "name": "Embalagens Forte Ltda.", "service": "Fornecimento de embalagens, filme stretch e paletes"},
+    {"id": "F10", "name": "Prado & Moura Advogados Associados", "service": "Assessoria jurídica tributária"}
+  ],
+  "contracts": [
+    {"id": "C01", "supplier_id": "F01", "description": "Locação de 40 caminhões pesados com manutenção inclusa", "value_brl": 4800000.00, "start_date": "2024-02-01", "end_date": "2027-01-31", "approver_id": "P05", "area_id": "COMP"},
+    {"id": "C02", "supplier_id": "F02", "description": "Fornecimento de diesel S10 e Arla 32 para a frota própria e locada", "value_brl": 2350000.00, "start_date": "2024-07-01", "end_date": "2026-06-30", "approver_id": "P05", "area_id": "COMP"},
+    {"id": "C03", "supplier_id": "F03", "description": "Hospedagem em nuvem dos sistemas corporativos (ERP, WMS e portal de clientes)", "value_brl": 1320000.00, "start_date": "2024-04-01", "end_date": "2027-03-31", "approver_id": "P05", "area_id": "TI"},
+    {"id": "C04", "supplier_id": "F04", "description": "Vigilância patrimonial 24h dos centros de distribuição de Campinas e Jundiaí", "value_brl": 780000.00, "start_date": "2023-09-01", "end_date": "2025-08-31", "approver_id": "P13", "area_id": "COMP"},
+    {"id": "C05", "supplier_id": "F04", "description": "Vigilância patrimonial 24h dos centros de distribuição de Campinas e Jundiaí, com monitoramento por câmeras (renovação do C04)", "value_brl": 860000.00, "start_date": "2025-09-01", "end_date": "2027-08-31", "approver_id": "P13", "area_id": "COMP"},
+    {"id": "C06", "supplier_id": "F05", "description": "Vale-refeição e vale-alimentação para todos os colaboradores", "value_brl": 3100000.00, "start_date": "2025-01-01", "end_date": "2027-12-31", "approver_id": "P05", "area_id": "RH"},
+    {"id": "C07", "supplier_id": "F06", "description": "Plano de saúde e odontológico corporativo, extensivo a dependentes", "value_brl": 5600000.00, "start_date": "2024-03-01", "end_date": "2026-02-28", "approver_id": "P05", "area_id": "RH"},
+    {"id": "C08", "supplier_id": "F07", "description": "Auditoria externa das demonstrações financeiras do exercício de 2025", "value_brl": 420000.00, "start_date": "2025-02-01", "end_date": "2026-01-31", "approver_id": "P05", "area_id": "FIN"},
+    {"id": "C09", "supplier_id": "F08", "description": "Manutenção evolutiva e corretiva do sistema WMS", "value_brl": 950000.00, "start_date": "2024-06-01", "end_date": "2026-05-31", "approver_id": "P09", "area_id": "TI"},
+    {"id": "C10", "supplier_id": "F08", "description": "Desenvolvimento do módulo de rastreamento de entregas do WMS", "value_brl": 180000.00, "start_date": "2025-03-10", "end_date": "2025-12-10", "approver_id": "P10", "area_id": "TI"},
+    {"id": "C11", "supplier_id": "F09", "description": "Fornecimento de embalagens de papelão e filme stretch", "value_brl": 640000.00, "start_date": "2024-10-01", "end_date": "2026-09-30", "approver_id": "P13", "area_id": "COMP"},
+    {"id": "C12", "supplier_id": "F10", "description": "Assessoria jurídica tributária e acompanhamento de processos fiscais", "value_brl": 360000.00, "start_date": "2024-05-01", "end_date": "2026-04-30", "approver_id": "P17", "area_id": "JUR"},
+    {"id": "C13", "supplier_id": "F03", "description": "Serviço de backup gerenciado e recuperação de desastres (DR)", "value_brl": 150000.00, "start_date": "2025-06-01", "end_date": "2027-05-31", "approver_id": "P10", "area_id": "TI"},
+    {"id": "C14", "supplier_id": "F01", "description": "Locação de 25 vans para entregas urbanas (última milha)", "value_brl": 1150000.00, "start_date": "2025-08-01", "end_date": "2028-07-31", "approver_id": "P05", "area_id": "COMP"},
+    {"id": "C15", "supplier_id": "F09", "description": "Fornecimento de paletes de madeira PBR", "value_brl": 95000.00, "start_date": "2025-11-01", "end_date": "2026-10-31", "approver_id": "P14", "area_id": "COMP"}
+  ],
+  "policies": [
+    {
+      "id": "POL-RH-01", "area_id": "RH", "title": "Política de Férias e Banco de Horas", "owner_id": "P01",
+      "versions": [
+        {"version": "1.0", "effective_from": "2019-01-02", "status": "superseded", "rules": [
+          "Férias devem ser solicitadas com no mínimo 30 dias de antecedência.",
+          "Horas do banco de horas devem ser compensadas em até 6 meses.",
+          "Férias podem ser fracionadas em até 2 períodos."
+        ]},
+        {"version": "2.1", "effective_from": "2024-03-01", "status": "current", "rules": [
+          "Férias devem ser solicitadas com no mínimo 45 dias de antecedência.",
+          "Horas do banco de horas devem ser compensadas em até 90 dias.",
+          "Férias podem ser fracionadas em até 3 períodos, sendo um deles de pelo menos 14 dias corridos."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-RH-02", "area_id": "RH", "title": "Política de Trabalho Remoto", "owner_id": "P01",
+      "versions": [
+        {"version": "1.0", "effective_from": "2020-06-01", "status": "superseded", "rules": [
+          "Funções elegíveis podem trabalhar remotamente até 2 dias por semana.",
+          "Não há auxílio financeiro para trabalho remoto."
+        ]},
+        {"version": "2.0", "effective_from": "2023-08-01", "status": "current", "rules": [
+          "Funções elegíveis podem trabalhar remotamente até 3 dias por semana.",
+          "Auxílio home office de R$ 150,00 mensais, pago na folha.",
+          "O acesso remoto aos sistemas deve seguir a POL-TI-02."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-RH-03", "area_id": "RH", "title": "Política de Reembolso de Despesas Médicas e Odontológicas", "owner_id": "P02",
+      "versions": [
+        {"version": "1.0", "effective_from": "2024-03-01", "status": "current", "rules": [
+          "Reembolso de 70% de consultas e procedimentos fora da rede do plano corporativo (contrato C07).",
+          "Teto de reembolso de R$ 2.000,00 por colaborador por ano.",
+          "Pedidos de reembolso devem ser enviados em até 60 dias após o atendimento."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-RH-04", "area_id": "RH", "title": "Política de Recrutamento, Seleção e Indicação Premiada", "owner_id": "P04",
+      "versions": [
+        {"version": "1.0", "effective_from": "2023-05-02", "status": "current", "rules": [
+          "Vagas são divulgadas internamente por 5 dias úteis antes da divulgação externa.",
+          "Bônus de indicação de R$ 2.500,00, pago após 90 dias de permanência do indicado.",
+          "Parentes de até segundo grau não podem ser contratados para a mesma área."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-FIN-01", "area_id": "FIN", "title": "Política de Reembolso de Despesas de Viagem", "owner_id": "P06",
+      "versions": [
+        {"version": "1.0", "effective_from": "2019-04-01", "status": "superseded", "rules": [
+          "Diária de alimentação de R$ 80,00.",
+          "Prestação de contas em até 10 dias após o retorno."
+        ]},
+        {"version": "2.0", "effective_from": "2022-01-10", "status": "superseded", "rules": [
+          "Diária de alimentação de R$ 100,00.",
+          "Prestação de contas em até 7 dias após o retorno.",
+          "Hospedagem limitada a R$ 280,00 por noite."
+        ]},
+        {"version": "2.2", "effective_from": "2024-09-01", "status": "current", "rules": [
+          "Diária de alimentação de R$ 120,00.",
+          "Prestação de contas em até 5 dias úteis após o retorno.",
+          "Hospedagem limitada a R$ 350,00 por noite.",
+          "Despesas sem nota fiscal não são reembolsadas."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-FIN-02", "area_id": "FIN", "title": "Política de Pagamento a Fornecedores", "owner_id": "P07",
+      "versions": [
+        {"version": "1.0", "effective_from": "2023-01-02", "status": "current", "rules": [
+          "Pagamentos a fornecedores são realizados às quintas-feiras.",
+          "Prazo padrão de pagamento de 30 dias após o recebimento da nota fiscal.",
+          "Pagamentos acima de R$ 500.000,00 exigem dupla assinatura da Tesouraria e do Diretor Financeiro."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-FIN-03", "area_id": "FIN", "title": "Política de Uso do Cartão Corporativo", "owner_id": "P07",
+      "versions": [
+        {"version": "1.0", "effective_from": "2023-06-01", "status": "current", "rules": [
+          "Limite de R$ 5.000,00 por mês por portador.",
+          "Prestação de contas das faturas até o dia 5 do mês seguinte.",
+          "Proibido o uso para saques em dinheiro."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-FIN-04", "area_id": "FIN", "title": "Política de Fechamento Contábil Mensal", "owner_id": "P06",
+      "versions": [
+        {"version": "1.0", "effective_from": "2022-11-01", "status": "current", "rules": [
+          "O fechamento contábil deve ser concluído até o 5º dia útil do mês seguinte.",
+          "Lançamentos de provisões devem ser enviados à Controladoria até o 2º dia útil.",
+          "O balancete mensal é apresentado ao Diretor Financeiro até o 7º dia útil."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-TI-01", "area_id": "TI", "title": "Política de Senhas e Autenticação", "owner_id": "P11",
+      "versions": [
+        {"version": "1.0", "effective_from": "2018-08-01", "status": "superseded", "rules": [
+          "Senhas com no mínimo 8 caracteres.",
+          "Troca obrigatória de senha a cada 90 dias."
+        ]},
+        {"version": "2.0", "effective_from": "2024-01-15", "status": "current", "rules": [
+          "Senhas com no mínimo 12 caracteres.",
+          "Autenticação multifator (MFA) obrigatória para todos os sistemas corporativos.",
+          "Troca de senha apenas em caso de suspeita de incidente de segurança."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-TI-02", "area_id": "TI", "title": "Política de Acesso Remoto e VPN", "owner_id": "P11",
+      "versions": [
+        {"version": "1.0", "effective_from": "2023-08-01", "status": "current", "rules": [
+          "Acesso remoto aos sistemas internos somente pela VPN corporativa.",
+          "Sessões de VPN expiram após 8 horas.",
+          "Proibido o acesso a partir de redes Wi-Fi públicas sem VPN."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-TI-03", "area_id": "TI", "title": "Política de Backup e Recuperação de Desastres", "owner_id": "P10",
+      "versions": [
+        {"version": "1.0", "effective_from": "2025-06-01", "status": "current", "rules": [
+          "Backup diário de todos os sistemas críticos, executado pelo serviço contratado no C13.",
+          "Retenção de backups por 35 dias.",
+          "RPO de 24 horas e RTO de 8 horas para sistemas críticos.",
+          "Teste de restauração semestral."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-TI-04", "area_id": "TI", "title": "Política de Uso de Ferramentas de IA Generativa", "owner_id": "P09",
+      "versions": [
+        {"version": "1.0", "effective_from": "2025-04-01", "status": "current", "rules": [
+          "Proibido inserir dados pessoais de clientes ou colaboradores em ferramentas de IA generativa externas.",
+          "Somente ferramentas homologadas pela TI podem ser usadas.",
+          "Conteúdos gerados por IA devem ser revisados por uma pessoa antes de envio a clientes."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-COMP-01", "area_id": "COMP", "title": "Política de Cadastro e Homologação de Fornecedores", "owner_id": "P14",
+      "versions": [
+        {"version": "1.0", "effective_from": "2021-02-01", "status": "superseded", "rules": [
+          "Mínimo de 2 orçamentos para compras acima de R$ 50.000,00.",
+          "Homologação de fornecedor válida por 24 meses."
+        ]},
+        {"version": "2.0", "effective_from": "2024-05-02", "status": "current", "rules": [
+          "Mínimo de 3 orçamentos para compras acima de R$ 50.000,00.",
+          "Homologação de fornecedor válida por 12 meses.",
+          "Due diligence de compliance pelo Jurídico obrigatória antes da homologação."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-COMP-02", "area_id": "COMP", "title": "Política de Alçadas de Aprovação de Contratos", "owner_id": "P13",
+      "versions": [
+        {"version": "1.0", "effective_from": "2019-01-02", "status": "superseded", "rules": [
+          "Contratos de até R$ 100.000,00 são aprovados pelo gerente da área.",
+          "Contratos de até R$ 500.000,00 são aprovados pelo diretor da área.",
+          "Contratos acima de R$ 500.000,00 são aprovados pelo Diretor Financeiro."
+        ]},
+        {"version": "2.1", "effective_from": "2023-03-01", "status": "current", "rules": [
+          "Contratos de até R$ 200.000,00 são aprovados pelo gerente da área.",
+          "Contratos de até R$ 1.000.000,00 são aprovados pelo diretor da área.",
+          "Contratos acima de R$ 1.000.000,00 são aprovados pelo Diretor Financeiro."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-COMP-03", "area_id": "COMP", "title": "Política de Compras Emergenciais", "owner_id": "P15",
+      "versions": [
+        {"version": "1.0", "effective_from": "2022-09-01", "status": "current", "rules": [
+          "Compras emergenciais de até R$ 30.000,00 dispensam cotação.",
+          "A compra emergencial deve ser regularizada no sistema em até 5 dias úteis.",
+          "Toda compra emergencial exige justificativa escrita do gestor solicitante."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-COMP-04", "area_id": "COMP", "title": "Política de Gestão de Frota Terceirizada", "owner_id": "P14",
+      "versions": [
+        {"version": "1.0", "effective_from": "2024-02-01", "status": "current", "rules": [
+          "Manutenção preventiva dos veículos locados a cada 15.000 km.",
+          "Veículos indisponíveis por mais de 48 horas devem ser substituídos pela locadora.",
+          "Abastecimento somente em postos credenciados pelo contrato de combustível vigente."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-JUR-01", "area_id": "JUR", "title": "Política Anticorrupção e de Brindes", "owner_id": "P19",
+      "versions": [
+        {"version": "1.0", "effective_from": "2018-03-01", "status": "superseded", "rules": [
+          "Brindes de até R$ 200,00 podem ser aceitos sem aprovação.",
+          "Brindes acima desse valor devem ser comunicados ao gestor."
+        ]},
+        {"version": "2.0", "effective_from": "2023-10-02", "status": "current", "rules": [
+          "Brindes de até R$ 100,00 podem ser aceitos, com registro no canal de compliance.",
+          "Brindes acima de R$ 100,00 devem ser recusados ou devolvidos.",
+          "Proibido oferecer qualquer vantagem a agentes públicos."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-JUR-02", "area_id": "JUR", "title": "Política de Proteção de Dados Pessoais (LGPD)", "owner_id": "P17",
+      "versions": [
+        {"version": "1.0", "effective_from": "2021-09-01", "status": "current", "rules": [
+          "Incidentes com dados pessoais devem ser comunicados à Encarregada de Dados (DPO) em até 24 horas.",
+          "Dados pessoais de ex-colaboradores são retidos por 5 anos após o desligamento.",
+          "Compartilhamento de dados com fornecedores exige cláusula de proteção de dados no contrato."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-JUR-03", "area_id": "JUR", "title": "Política de Gestão e Revisão de Contratos", "owner_id": "P18",
+      "versions": [
+        {"version": "1.0", "effective_from": "2023-04-03", "status": "current", "rules": [
+          "Todo contrato acima de R$ 100.000,00 exige revisão jurídica antes da assinatura.",
+          "Prazo de revisão jurídica de 5 dias úteis.",
+          "Renovações devem ser iniciadas com 120 dias de antecedência do vencimento."
+        ]}
+      ]
+    },
+    {
+      "id": "POL-JUR-04", "area_id": "JUR", "title": "Política do Canal de Denúncias", "owner_id": "P19",
+      "versions": [
+        {"version": "1.0", "effective_from": "2022-03-01", "status": "current", "rules": [
+          "Denúncias podem ser feitas de forma anônima.",
+          "Toda denúncia recebe resposta em até 30 dias.",
+          "Retaliação contra denunciantes de boa-fé é falta grave."
+        ]}
+      ]
+    }
+  ],
+  "meetings": [
+    {
+      "id": "M01", "date": "2023-02-15", "title": "Comitê de Compras — revisão das alçadas de aprovação",
+      "participant_ids": ["P13", "P05", "P17", "P14"],
+      "contract_ids": [], "policy_ids": ["POL-COMP-02"],
+      "decisions": [
+        "Aprovada a versão 2.1 da POL-COMP-02, com vigência a partir de 2023-03-01.",
+        "Limite de aprovação do gerente da área elevado de R$ 100.000,00 para R$ 200.000,00.",
+        "Limite de aprovação do diretor da área elevado de R$ 500.000,00 para R$ 1.000.000,00."
+      ]
+    },
+    {
+      "id": "M02", "date": "2024-01-08", "title": "Comitê de Segurança da Informação — autenticação",
+      "participant_ids": ["P09", "P11", "P10", "P12"],
+      "contract_ids": [], "policy_ids": ["POL-TI-01", "POL-TI-02"],
+      "decisions": [
+        "Aprovada a versão 2.0 da POL-TI-01, com vigência a partir de 2024-01-15.",
+        "MFA deve estar habilitado para todos os colaboradores até 2024-03-31.",
+        "Rafael Duarte coordenará a campanha de conscientização sobre senhas."
+      ]
+    },
+    {
+      "id": "M03", "date": "2024-01-10", "title": "Contratação de frota pesada",
+      "participant_ids": ["P13", "P05", "P14", "P15", "P18"],
+      "contract_ids": ["C01"], "policy_ids": ["POL-COMP-01", "POL-COMP-02", "POL-JUR-03"],
+      "decisions": [
+        "Aprovada a contratação da TransLog Frotas Ltda. (C01) por R$ 4.800.000,00 por 36 meses, com aprovação de Carlos Eduardo Lima conforme a POL-COMP-02.",
+        "Renata Carvalho elaborará a POL-COMP-04 (gestão de frota terceirizada) até 2024-02-01.",
+        "Marcelo Antunes fará a revisão jurídica do C01 conforme a POL-JUR-03."
+      ]
+    },
+    {
+      "id": "M04", "date": "2024-02-20", "title": "Contratação do plano de saúde corporativo",
+      "participant_ids": ["P01", "P02", "P05", "P18", "P20"],
+      "contract_ids": ["C07"], "policy_ids": ["POL-RH-03"],
+      "decisions": [
+        "Aprovada a contratação da SaúdeVida Planos de Saúde S.A. (C07) por R$ 5.600.000,00, com início em 2024-03-01.",
+        "Publicação da POL-RH-03 (reembolso médico e odontológico) com vigência a partir de 2024-03-01.",
+        "Ricardo Tavares será o ponto focal do RH junto à operadora."
+      ]
+    },
+    {
+      "id": "M05", "date": "2024-08-20", "title": "Revisão da política de viagens",
+      "participant_ids": ["P05", "P06", "P07", "P08", "P01"],
+      "contract_ids": [], "policy_ids": ["POL-FIN-01", "POL-FIN-03"],
+      "decisions": [
+        "Aprovada a versão 2.2 da POL-FIN-01, com vigência a partir de 2024-09-01.",
+        "Diária de alimentação reajustada de R$ 100,00 para R$ 120,00.",
+        "Mantido o limite do cartão corporativo em R$ 5.000,00 por mês (POL-FIN-03)."
+      ]
+    },
+    {
+      "id": "M06", "date": "2024-12-05", "title": "Benefícios 2025",
+      "participant_ids": ["P01", "P02", "P03", "P05", "P16"],
+      "contract_ids": ["C06"], "policy_ids": ["POL-RH-02", "POL-RH-04"],
+      "decisions": [
+        "Aprovada a contratação da Benefícios Mais Ltda. (C06) por R$ 3.100.000,00, com início em 2025-01-01.",
+        "Mantido o auxílio home office de R$ 150,00 mensais previsto na POL-RH-02.",
+        "Mantido o bônus de indicação de R$ 2.500,00 previsto na POL-RH-04."
+      ]
+    },
+    {
+      "id": "M07", "date": "2025-03-25", "title": "Comitê de Ética e Compliance",
+      "participant_ids": ["P17", "P19", "P01", "P20", "P05", "P09"],
+      "contract_ids": [], "policy_ids": ["POL-JUR-01", "POL-JUR-04", "POL-TI-04"],
+      "decisions": [
+        "Aprovada a POL-TI-04 (uso de IA generativa), com vigência a partir de 2025-04-01.",
+        "Beatriz Lopes apresentará relatório trimestral do canal de denúncias (POL-JUR-04) ao comitê.",
+        "Reforçada a comunicação do limite de brindes de R$ 100,00 da POL-JUR-01 versão 2.0."
+      ]
+    },
+    {
+      "id": "M08", "date": "2025-05-15", "title": "Plano de continuidade de TI",
+      "participant_ids": ["P09", "P10", "P11", "P12", "P16"],
+      "contract_ids": ["C03", "C13"], "policy_ids": ["POL-TI-03"],
+      "decisions": [
+        "Aprovada a contratação de backup gerenciado e DR da NuvemCerta Tecnologia Ltda. (C13) por R$ 150.000,00, aprovada por Patrícia Nogueira.",
+        "Publicação da POL-TI-03 com vigência a partir de 2025-06-01.",
+        "O ambiente do C03 será o primeiro a ter teste de restauração, em novembro de 2025."
+      ]
+    },
+    {
+      "id": "M09", "date": "2025-08-12", "title": "Renovação da vigilância patrimonial",
+      "participant_ids": ["P13", "P14", "P15", "P19", "P18"],
+      "contract_ids": ["C04", "C05"], "policy_ids": ["POL-COMP-01", "POL-JUR-01"],
+      "decisions": [
+        "O C04 não será prorrogado e encerra em 2025-08-31.",
+        "Aprovado o novo contrato C05 com a Segurança Alfa Vigilância Ltda. por R$ 860.000,00, de 2025-09-01 a 2027-08-31, incluindo monitoramento por câmeras.",
+        "Fornecedor aprovado na due diligence de compliance exigida pela POL-COMP-01 versão 2.0."
+      ]
+    },
+    {
+      "id": "M10", "date": "2025-10-20", "title": "Revisão de contratos com vencimento em 2026",
+      "participant_ids": ["P05", "P06", "P13", "P09", "P17", "P18"],
+      "contract_ids": ["C02", "C07", "C09", "C12"], "policy_ids": ["POL-COMP-02", "POL-JUR-03"],
+      "decisions": [
+        "Iniciar cotação para substituir o fornecimento de combustível (C02) até 2026-03-31.",
+        "Renegociar o plano de saúde (C07) com teto de reajuste de 8%.",
+        "Renovar a manutenção do WMS (C09) por mais 24 meses, sujeita à revisão jurídica da POL-JUR-03.",
+        "Manter a assessoria tributária (C12) até o vencimento e reavaliar em março de 2026."
+      ]
+    }
+  ]
+}
