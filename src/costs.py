@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import math
 import uuid
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
@@ -37,7 +37,8 @@ class UsageLike(Protocol):
 
 
 class MessagesApi(Protocol):
-    def create(self, **kwargs: Any) -> Any: ...
+    @property
+    def create(self) -> Callable[..., Any]: ...
 
 
 class ClientLike(Protocol):
@@ -153,14 +154,14 @@ class BudgetedMessages:
 
     def __init__(self, client: ClientLike, tracker: CostTracker) -> None:
         self._client = client
-        self._tracker = tracker
+        self.tracker = tracker
 
     def create(self, *, model: str, max_tokens: int, **kwargs: Any) -> Any:
         prompt_text = _prompt_text(kwargs)
-        input_tokens = estimate_tokens(prompt_text, self._tracker.settings.chars_per_token_estimate)
-        self._tracker.check(self._tracker.estimate_call_cost(model, input_tokens, max_tokens))
+        input_tokens = estimate_tokens(prompt_text, self.tracker.settings.chars_per_token_estimate)
+        self.tracker.check(self.tracker.estimate_call_cost(model, input_tokens, max_tokens))
         response = self._client.messages.create(model=model, max_tokens=max_tokens, **kwargs)
-        self._tracker.record(model, response.usage)
+        self.tracker.record(model, response.usage)
         return response
 
 

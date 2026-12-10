@@ -53,6 +53,13 @@ class Settings(BaseSettings):
     extraction_model: str = "claude-haiku-5-5"
     model_prices: dict[str, ModelPrice] = Field(default_factory=_default_model_prices)
 
+    # Document generation (scripts/generate_docs.py)
+    raw_docs_dir: Path = Path("data/raw")
+    docs_effort: str = "low"
+    docs_max_tokens: int = 8000
+    docs_min_words: int = 400
+    docs_max_words: int = 1200
+
     # Cost control
     budget_total_usd: float = 20.0
     budget_per_run_usd: float = 3.0
