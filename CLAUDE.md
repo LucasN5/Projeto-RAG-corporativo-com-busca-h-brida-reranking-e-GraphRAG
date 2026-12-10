@@ -1,0 +1,91 @@
+# rag-hibrido
+
+Assistente RAG que responde perguntas sobre documentos corporativos com citações das fontes.
+Projeto de portfólio para vaga de AI Engineer: cada técnica nova entra com ganho medido por evals.
+
+## Stack
+
+- Python 3.12, gerenciado com `uv` (nunca `pip install` direto; use `uv add <pacote>`)
+- FastAPI + Pydantic v2 (API na porta 8001)
+- Qdrant (vetores densos + esparsos, porta 6333)
+- Neo4j (GraphRAG, porta 7474/7687) — só a partir da fase 5, que exige codespace de 4 cores (até a fase 4 bastam 2 cores)
+- Embeddings via API; reranker cross-encoder local (`BAAI/bge-reranker-base`)
+- Testes: `pytest`; lint/format: `ruff`; tipos: `mypy`
+- Serviços sobem com `docker compose`
+
+## Comandos
+
+```bash
+uv sync                                  # instala dependências
+docker compose up -d                     # sobe Qdrant (e Neo4j)
+uv run python -m src.ingest data/raw     # ingere documentos
+uv run uvicorn src.api.main:app --reload --port 8001
+uv run pytest                            # testes
+uv run ruff check . && uv run ruff format .
+uv run mypy src
+uv run python -m evals.run               # roda evals e grava em evals/results/
+```
+
+## Estrutura
+
+```
+src/
+  ingest/       parsing, chunking, metadados, indexação
+  retrieval/    dense.py, sparse.py, fusion.py (RRF), rerank.py, graph.py
+  generation/   montagem de contexto (prompts) e chamada ao LLM
+  api/          FastAPI: main.py, schemas.py, routes/
+  config.py     settings via pydantic-settings (lê variáveis de ambiente)
+  costs.py      registro de custo e limites de orçamento
+evals/
+  golden.jsonl  gerado por scripts/generate_golden.py (question, expected_answer, expected_doc_ids, type)
+  run.py        métricas de retrieval e geração
+  results/      um JSON por execução (commitar)
+data/
+  world.json    mundo fictício (empresa, pessoas, fornecedores, contratos, políticas, reuniões)
+  raw/          documentos gerados a partir do world.json (não commitar se forem grandes)
+scripts/
+  world_schema.py     validação Pydantic do world.json
+  generate_docs.py    gera documentos via LLM a partir do world.json
+  generate_golden.py  gera evals/golden.jsonl a partir do world.json
+  check_docs.py       confere fatos dos documentos contra o world.json
+tests/          espelha a estrutura de src/
+```
+
+## Roadmap (fases)
+
+0. Dados mockados: `world.json`, documentos gerados e golden dataset (~30 perguntas)
+1. Ingestão + busca densa + `/ask` ponta a ponta
+2. `evals/run.py` sobre o golden dataset → baseline
+3. BM25/sparse + fusão RRF
+4. Reranking (top-50 → top-5)
+5. GraphRAG (extração de entidades/relações com structured output → Neo4j)
+6. CI no GitHub Actions: ruff, mypy, pytest, evals com limiar mínimo
+
+Não pular fases. Não começar uma fase sem a anterior medida.
+
+## Chaves e custos
+
+- A chave da API Anthropic do projeto fica no secret `RAG_ANTHROPIC_API_KEY`. **Nunca use nem crie a variável `ANTHROPIC_API_KEY`**: o Claude Code a usaria no lugar da assinatura e passaria a gastar créditos da API.
+- O cliente recebe a chave explicitamente: `Anthropic(api_key=settings.rag_anthropic_api_key)`. Nunca dependa da leitura automática de `ANTHROPIC_API_KEY` pelo SDK.
+- A API é paga com créditos pré-pagos, separados da assinatura Claude. Todo código que chama LLM ou embeddings passa pelo controle de custo abaixo.
+- Limites (em `src/config.py`, sobrescrevíveis por variável de ambiente):
+  - `budget_total_usd = 20.0`: teto acumulado do projeto inteiro.
+  - `budget_per_run_usd = 3.0`: teto por execução de script (`generate_docs`, `generate_golden`, `evals.run`, ingestão).
+- Controle em `src/costs.py`: calcula custo de cada chamada pelo `usage` da resposta (tokens de entrada/saída × preço do modelo em config) e registra em `data/cost_ledger.jsonl` (data, script, modelo, tokens, custo).
+- Antes de cada chamada, verificar o acumulado; se a próxima chamada estimada ultrapassar qualquer limite, parar com erro `BudgetExceededError` mostrando gasto atual e limite. Nunca contornar o limite: pedir ao usuário para aumentá-lo.
+- Scripts imprimem ao final: custo da execução e acumulado vs. teto.
+- Usar o modelo mais barato que resolve: Haiku para gerar documentos, extração e LLM-as-judge; modelo maior só onde as evals mostrarem ganho.
+
+## Regras
+
+- Toda mudança em retrieval ou prompt: rodar `evals.run` e citar as métricas (antes → depois) na mensagem de commit ou PR.
+- Métricas de retrieval: recall@5, recall@10, MRR. Geração: faithfulness, answer relevancy (RAGAS ou LLM-as-judge).
+- Contrato do `/ask`, validado por Pydantic. Entrada: `question: str`, `k: int = 5`. Saída: `answer: str`, `citations: list[Citation]` (`doc_id: str`, `snippet: str`), `confidence: float`. Sem citação válida = não responder.
+- No texto de `answer`, citações no formato `[doc_id]`; todo `doc_id` citado deve existir nos chunks recuperados.
+- Nomes de campos, variáveis e código em inglês; textos dos documentos e respostas em português.
+- Cada componente de retrieval implementa a mesma interface (`retrieve(query, k) -> list[ScoredChunk]`) para trocar variantes nas evals.
+- Configuração só via `src/config.py`; nada de valor mágico espalhado (k, modelos, limites de tokens).
+- Segredos só por variável de ambiente (Codespaces secrets: `RAG_ANTHROPIC_API_KEY` e `EMBEDDINGS_API_KEY`). Nunca commitar `.env` nem chaves.
+- Funções pequenas, com type hints. Teste junto de cada módulo novo.
+- Commits pequenos, mensagens no padrão Conventional Commits.
+- Não adicionar dependência nova sem dizer por quê.
