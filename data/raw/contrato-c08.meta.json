@@ -1,0 +1,12 @@
+{
+  "doc_id": "contrato-c08",
+  "tipo": "contrato",
+  "titulo": "Contrato C08 — Prisma Auditores Independentes",
+  "entidades": [
+    "C08",
+    "F07",
+    "P05",
+    "POL-COMP-02"
+  ],
+  "data": "2025-02-01"
+}

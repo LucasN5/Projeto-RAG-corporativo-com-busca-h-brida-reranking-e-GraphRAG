@@ -1,0 +1,12 @@
+{
+  "doc_id": "contrato-c01",
+  "tipo": "contrato",
+  "titulo": "Contrato C01 — TransLog Frotas Ltda.",
+  "entidades": [
+    "C01",
+    "F01",
+    "P05",
+    "POL-COMP-02"
+  ],
+  "data": "2024-02-01"
+}
