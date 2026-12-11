@@ -55,6 +55,7 @@ class Settings(BaseSettings):
 
     # Document generation (scripts/generate_docs.py)
     raw_docs_dir: Path = Path("data/raw")
+    pdf_sources_dir: Path = Path("data/pdf_sources")
     docs_effort: str = "low"
     docs_max_tokens: int = 8000
     docs_min_words: int = 400

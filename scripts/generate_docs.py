@@ -112,6 +112,15 @@ def doc_path(spec: DocSpec, settings: Settings) -> Path:
     return settings.raw_docs_dir / f"{spec.doc_id}.md"
 
 
+def already_generated(spec: DocSpec, settings: Settings) -> bool:
+    """Generated as Markdown, or already converted to PDF by scripts/make_pdfs.py."""
+    return (
+        doc_path(spec, settings).exists()
+        or (settings.raw_docs_dir / f"{spec.doc_id}.pdf").exists()
+        or (settings.pdf_sources_dir / f"{spec.doc_id}.md").exists()
+    )
+
+
 def generate_one(spec: DocSpec, messages: BudgetedMessages, settings: Settings) -> GenerationResult:
     cost_before = messages.tracker.run_cost
     response = messages.create(
@@ -173,7 +182,7 @@ def main() -> None:
     settings = get_settings()
     tracker = CostTracker(SCRIPT_NAME, settings)
     all_specs = build_doc_specs(load_world())
-    pending_all = [s for s in all_specs if not doc_path(s, settings).exists()]
+    pending_all = [s for s in all_specs if not already_generated(s, settings)]
     pending = select_specs(pending_all, args.tipo, args.limit, args.sample)
 
     by_type = Counter(s.doc_type for s in all_specs)
