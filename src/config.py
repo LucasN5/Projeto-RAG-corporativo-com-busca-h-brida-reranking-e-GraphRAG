@@ -62,8 +62,8 @@ class Settings(BaseSettings):
     docs_max_words: int = 1200
 
     # Cost control
-    budget_total_usd: float = 20.0
-    budget_per_run_usd: float = 3.0
+    budget_total_usd: float = 5.0
+    budget_per_run_usd: float = 0.5
     cost_ledger_path: Path = Path("data/cost_ledger.jsonl")
     chars_per_token_estimate: float = 3.0
 

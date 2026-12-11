@@ -141,7 +141,7 @@ def test_report_shows_run_and_total(tmp_path: Path) -> None:
     tracker = CostTracker("test_script", make_settings(tmp_path))
     report = tracker.report()
     assert "this run: US$ 0.0000" in report
-    assert "of US$ 20.00" in report
+    assert "of US$ 5.00" in report
 
 
 def test_settings_read_budget_from_env(monkeypatch: pytest.MonkeyPatch) -> None:

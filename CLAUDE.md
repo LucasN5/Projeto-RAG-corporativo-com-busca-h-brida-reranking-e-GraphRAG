@@ -69,8 +69,8 @@ Não pular fases. Não começar uma fase sem a anterior medida.
 - O cliente recebe a chave explicitamente: `Anthropic(api_key=settings.rag_anthropic_api_key)`. Nunca dependa da leitura automática de `ANTHROPIC_API_KEY` pelo SDK.
 - A API é paga com créditos pré-pagos, separados da assinatura Claude. Todo código que chama LLM ou embeddings passa pelo controle de custo abaixo.
 - Limites (em `src/config.py`, sobrescrevíveis por variável de ambiente):
-  - `budget_total_usd = 20.0`: teto acumulado do projeto inteiro.
-  - `budget_per_run_usd = 3.0`: teto por execução de script (`generate_docs`, `generate_golden`, `evals.run`, ingestão).
+  - `budget_total_usd = 5.0`: teto acumulado do projeto inteiro (crédito disponível na API: ~US$ 5).
+  - `budget_per_run_usd = 0.5`: teto por execução de script (`generate_docs`, `generate_golden`, `evals.run`, ingestão).
 - Controle em `src/costs.py`: calcula custo de cada chamada pelo `usage` da resposta (tokens de entrada/saída × preço do modelo em config) e registra em `data/cost_ledger.jsonl` (data, script, modelo, tokens, custo).
 - Antes de cada chamada, verificar o acumulado; se a próxima chamada estimada ultrapassar qualquer limite, parar com erro `BudgetExceededError` mostrando gasto atual e limite. Nunca contornar o limite: pedir ao usuário para aumentá-lo.
 - Scripts imprimem ao final: custo da execução e acumulado vs. teto.
