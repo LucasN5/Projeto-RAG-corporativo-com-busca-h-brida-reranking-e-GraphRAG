@@ -1,4 +1,11 @@
-from scripts.check_docs import check_document, dates_in, quantities_in, required_facts
+from scripts.check_docs import (
+    check_document,
+    dates_in,
+    equivalent_quantities,
+    quantities_in,
+    required_facts,
+    with_band_starts,
+)
 from scripts.doc_specs import DocSpec, build_doc_specs
 from scripts.generate_docs import front_matter
 from scripts.world_schema import load_world
@@ -68,3 +75,34 @@ def test_day_before_a_world_date_is_allowed() -> None:
     s = spec("contrato-c01")
     body = GOOD_C01 + "\\nAté 31/01/2024 vale o contrato anterior."
     assert check_document(s, front_matter(s) + body).ok
+
+
+def test_abbreviated_hours_in_world_match_spelled_out_hours() -> None:
+    allowed = equivalent_quantities('"Vigilância patrimonial 24h"')
+    assert "24 horas" in allowed
+    assert "48 horas" not in allowed
+
+
+def test_time_of_day_is_not_read_as_hours() -> None:
+    assert "14 horas" not in equivalent_quantities("reunião às 14h30")
+
+
+def test_per_year_matches_twelve_months_and_years_convert_to_months() -> None:
+    assert "12 meses" in equivalent_quantities("teto de R$ 2.000,00 por ano")
+    assert "24 meses" in equivalent_quantities("prazo de 2 anos")
+    assert "2 anos" in equivalent_quantities('"duration_months": 24')
+    assert "12 meses" not in equivalent_quantities("prazo de 30 dias")
+
+
+def test_band_start_one_cent_above_world_amount_is_allowed() -> None:
+    allowed = with_band_starts({"R$100.000,00"})
+    assert "R$100.000,01" in allowed
+    assert "R$100.000,02" not in allowed
+
+
+def test_contract_with_24_horas_has_no_issues() -> None:
+    s = spec("contrato-c05")
+    report = check_document(s, front_matter(s) + "Vigilância patrimonial 24 horas.")
+    assert not report.outside_world, report
+    report = check_document(s, front_matter(s) + "Vigilância patrimonial 48 horas.")
+    assert "quantidade '48 horas'" in report.outside_world

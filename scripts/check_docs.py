@@ -5,7 +5,9 @@ For each document, compares the text with the facts its DocSpec gave the LLM:
 - missing facts: values, dates, names, versions and quantities that must appear;
 - values outside the world: money amounts, dates and quantities (N dias, N horas...) in the
   text that do not exist in the facts given for that document (possible contradiction or
-  invented detail).
+  invented detail). Equivalent forms of a world fact are accepted: "24h" = "24 horas",
+  "por ano" = "12 meses", N anos = 12N meses, and R$ X,01 as the lower bound of the band
+  that starts right after a world amount R$ X,00.
 
 Usage: uv run python -m scripts.check_docs [--sample N] [--seed S] [--verbose]
 """
@@ -57,6 +59,9 @@ QUANTITY = re.compile(
     r"\b(\d{1,3}(?:\.\d{3})*|\d+)\s*(?:\([^)]{1,40}\)\s*)?"
     r"(dias|horas|meses|caracteres|km|anos|semanas)\b"
 )
+# Abbreviated hours used in world.json ("24h"); "14h30" (a time of day) does not match.
+HOURS_ABBREV = re.compile(r"\b(\d+)\s?h\b")
+PER_YEAR = re.compile(r"\b(?:por ano|anual|anualmente|ao ano)\b", re.IGNORECASE)
 
 
 @dataclass
@@ -89,6 +94,37 @@ def dates_in(text: str) -> set[str]:
 
 def quantities_in(text: str) -> set[str]:
     return {f"{n.replace('.', '')} {unit}" for n, unit in QUANTITY.findall(text)}
+
+
+def money_cents(text: str) -> int:
+    digits = norm_money(text).removeprefix("R$").replace(".", "").replace(",", "")
+    return int(digits)
+
+
+def format_money(cents: int) -> str:
+    reais, centavos = divmod(cents, 100)
+    return f"R${reais:,}".replace(",", ".") + f",{centavos:02d}"
+
+
+def with_band_starts(amounts: set[str]) -> set[str]:
+    """Add R$ X,01 for each amount: "de R$ 100.000,01 a ..." starts the band after R$ 100.000,00."""
+    return amounts | {format_money(money_cents(m) + 1) for m in amounts}
+
+
+def equivalent_quantities(text: str) -> set[str]:
+    """Quantities stated in other forms in the facts, normalized like quantities_in."""
+    found = quantities_in(text)
+    found |= {f"{n} horas" for n in HOURS_ABBREV.findall(text)}
+    found |= {f"{n} meses" for n in re.findall(r'"duration_months": (\d+)', text)}
+    if PER_YEAR.search(text):
+        found.add("12 meses")
+    years = {f"{int(q.split()[0]) * 12} meses" for q in found if q.endswith(" anos")}
+    months = {
+        f"{int(q.split()[0]) // 12} anos"
+        for q in found
+        if q.endswith(" meses") and int(q.split()[0]) % 12 == 0
+    }
+    return found | years | months
 
 
 def br(d: date) -> str:
@@ -181,15 +217,11 @@ def check_document(spec: DocSpec, text: str) -> DocReport:
     ]
 
     facts_text = json.dumps(spec.facts, ensure_ascii=False)
-    # Contract durations are given as a number of months; make them comparable as quantities.
-    facts_text += " " + " ".join(
-        f"{n} meses" for n in re.findall(r'"duration_months": (\d+)', facts_text)
-    )
     allowed_dates = with_eves(dates_in(facts_text) | {br(spec.doc_date)})
     report.outside_world = sorted(
-        [f"valor {m}" for m in body_money - money_in(facts_text)]
+        [f"valor {m}" for m in body_money - with_band_starts(money_in(facts_text))]
         + [f"data {d}" for d in body_dates - allowed_dates]
-        + [f"quantidade '{q}'" for q in body_qty - quantities_in(facts_text)]
+        + [f"quantidade '{q}'" for q in body_qty - equivalent_quantities(facts_text)]
     )
     return report
 
