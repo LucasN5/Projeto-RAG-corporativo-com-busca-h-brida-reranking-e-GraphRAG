@@ -2,6 +2,9 @@
 
 score(chunk) = sum over rankings of 1 / (rrf_k + rank), rank starting at 1. RRF uses only
 positions, so dense cosine and BM25 scores (different scales) need no normalization.
+
+The fused score is divided by its maximum (first place in every ranking), so it lies in
+[0, 1]: 1.0 means every retriever ranked the chunk first. Ordering is unchanged.
 """
 
 from __future__ import annotations
@@ -21,8 +24,9 @@ def reciprocal_rank_fusion(
         for rank, chunk in enumerate(ranking, start=1):
             scores[chunk.chunk_id] = scores.get(chunk.chunk_id, 0.0) + 1.0 / (rrf_k + rank)
             chunks.setdefault(chunk.chunk_id, chunk)
+    best = len(rankings) / (rrf_k + 1) if rankings else 1.0
     ordered = sorted(scores, key=lambda cid: (-scores[cid], cid))
-    return [chunks[cid].model_copy(update={"score": scores[cid]}) for cid in ordered]
+    return [chunks[cid].model_copy(update={"score": scores[cid] / best}) for cid in ordered]
 
 
 class HybridRetriever:

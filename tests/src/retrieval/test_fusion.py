@@ -1,3 +1,5 @@
+import pytest
+
 from src.config import Settings
 from src.retrieval.base import ScoredChunk
 from src.retrieval.fusion import HybridRetriever, reciprocal_rank_fusion
@@ -14,7 +16,12 @@ def test_rrf_rewards_chunks_ranked_high_in_several_lists() -> None:
     sparse = [chunk("b#0", 12.0), chunk("d#0", 9.0)]
     fused = reciprocal_rank_fusion([dense, sparse], rrf_k=60)
     assert [c.chunk_id for c in fused] == ["b#0", "a#0", "d#0", "c#0"]
-    assert fused[0].score == 1 / 62 + 1 / 61
+    assert fused[0].score == pytest.approx((1 / 62 + 1 / 61) / (2 / 61))
+
+
+def test_rrf_score_is_one_when_first_everywhere() -> None:
+    fused = reciprocal_rank_fusion([[chunk("a#0")], [chunk("a#0")]], rrf_k=60)
+    assert fused[0].score == pytest.approx(1.0)
 
 
 def test_rrf_ignores_score_scales() -> None:
