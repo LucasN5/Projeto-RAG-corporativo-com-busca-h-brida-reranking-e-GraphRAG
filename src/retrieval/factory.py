@@ -11,6 +11,7 @@ from src.embeddings import Embedder
 from src.retrieval.base import Retriever
 from src.retrieval.dense import DenseRetriever
 from src.retrieval.fusion import HybridRetriever
+from src.retrieval.rerank import RerankRetriever, get_cross_encoder
 from src.retrieval.sparse import SparseRetriever
 
 RetrieverFactory = Callable[[QdrantClient, Embedder, Settings], Retriever]
@@ -22,10 +23,25 @@ def _hybrid(client: QdrantClient, embedder: Embedder, settings: Settings) -> Ret
     )
 
 
+def _reranked(first_stage: RetrieverFactory) -> RetrieverFactory:
+    def build(client: QdrantClient, embedder: Embedder, settings: Settings) -> Retriever:
+        return RerankRetriever(
+            first_stage(client, embedder, settings), get_cross_encoder(settings), settings
+        )
+
+    return build
+
+
+def _sparse(client: QdrantClient, _embedder: Embedder, settings: Settings) -> Retriever:
+    return SparseRetriever(client, settings)
+
+
 RETRIEVERS: dict[str, RetrieverFactory] = {
     "dense": DenseRetriever,
-    "sparse": lambda client, _embedder, settings: SparseRetriever(client, settings),
+    "sparse": _sparse,
     "hybrid": _hybrid,
+    "dense_rerank": _reranked(DenseRetriever),
+    "hybrid_rerank": _reranked(_hybrid),
 }
 
 

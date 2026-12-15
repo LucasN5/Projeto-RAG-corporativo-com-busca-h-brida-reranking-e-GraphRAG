@@ -3,10 +3,12 @@ from qdrant_client import QdrantClient
 
 from src.config import Settings
 from src.ingest.indexing import index_chunks
-from src.retrieval.factory import build_retriever
+from src.retrieval import factory
+from src.retrieval.factory import RETRIEVERS, build_retriever
 from src.retrieval.sparse import SparseRetriever
 from tests.src.conftest import FakeEmbedder
 from tests.src.ingest.test_indexing import chunk
+from tests.src.retrieval.test_rerank import KeywordCrossEncoder
 
 CHUNKS = [
     chunk("contrato-c04#0", "Vigilância patrimonial dos centros de distribuição"),
@@ -37,8 +39,11 @@ def test_query_without_terms_returns_nothing(client: QdrantClient, settings: Set
     assert SparseRetriever(client, settings).retrieve("de que", k=3) == []
 
 
-@pytest.mark.parametrize("name", ["dense", "sparse", "hybrid"])
-def test_factory_builds_every_variant(client: QdrantClient, settings: Settings, name: str) -> None:
+@pytest.mark.parametrize("name", sorted(RETRIEVERS))
+def test_factory_builds_every_variant(
+    client: QdrantClient, settings: Settings, name: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(factory, "get_cross_encoder", lambda _settings: KeywordCrossEncoder())
     results = build_retriever(name, client, FakeEmbedder(), settings).retrieve("férias", k=2)
     assert results
     assert len(results) <= 2

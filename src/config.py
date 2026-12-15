@@ -98,8 +98,15 @@ class Settings(BaseSettings):
     rrf_k: int = 60
     fusion_candidates: int = 50
 
+    # Reranking (local cross-encoder via fastembed/ONNX)
+    rerank_model: str = "BAAI/bge-reranker-base"
+    rerank_candidates: int = 20
+    rerank_batch_size: int = 16
+    rerank_threads: int | None = None  # None: onnxruntime default (all cores)
+    models_cache_dir: Path = Path(".cache/models")
+
     # Retrieval and answer generation
-    retriever: str = "hybrid"  # dense | sparse | hybrid (see src/retrieval/factory.py)
+    retriever: str = "hybrid"  # see RETRIEVERS in src/retrieval/factory.py
     retrieval_k: int = 5
     retrieval_k_max: int = 20
     answer_model: str = "claude-haiku-5-5"

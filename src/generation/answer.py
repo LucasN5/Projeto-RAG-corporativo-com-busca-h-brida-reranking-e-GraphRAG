@@ -67,8 +67,9 @@ def best_chunk_per_doc(chunks: list[ScoredChunk]) -> dict[str, ScoredChunk]:
 def confidence(cited: list[ScoredChunk]) -> float:
     """Provisional: mean retrieval score of the cited chunks, clipped to [0, 1].
 
-    The score is cosine for dense and normalized RRF for hybrid (1.0 = first in every
-    ranking). Neither is a calibrated probability; phase 4 replaces it with the reranker.
+    The score depends on the retriever: cosine (dense), normalized RRF (hybrid, 1.0 = first
+    in every ranking) or the cross-encoder relevance (sigmoid of its logit) when reranking.
+    Only the last one estimates relevance; none is a calibrated probability.
     """
     if not cited:
         return 0.0

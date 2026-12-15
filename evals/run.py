@@ -180,10 +180,12 @@ def git_commit() -> str:
 def run_config(settings: Settings, retriever: str, generation: bool) -> dict[str, Any]:
     return {
         "retriever": retriever,
-        "fusion_candidates": settings.fusion_candidates if retriever == "hybrid" else None,
-        "rrf_k": settings.rrf_k if retriever == "hybrid" else None,
-        "bm25_k1": settings.bm25_k1 if retriever != "dense" else None,
-        "bm25_b": settings.bm25_b if retriever != "dense" else None,
+        "fusion_candidates": settings.fusion_candidates if "hybrid" in retriever else None,
+        "rrf_k": settings.rrf_k if "hybrid" in retriever else None,
+        "bm25_k1": settings.bm25_k1 if not retriever.startswith("dense") else None,
+        "bm25_b": settings.bm25_b if not retriever.startswith("dense") else None,
+        "rerank_model": settings.rerank_model if retriever.endswith("_rerank") else None,
+        "rerank_candidates": settings.rerank_candidates if retriever.endswith("_rerank") else None,
         "embeddings_model": settings.embeddings_model,
         "embeddings_dim": settings.embeddings_dim,
         "chunk_max_chars": settings.chunk_max_chars,

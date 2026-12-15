@@ -5,6 +5,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "anthropic>=2.20.0",
     "fastapi>=0.168.1",
+    "fastembed>=0.10.0",
     "fpdf2>=2.9.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
