@@ -25,7 +25,22 @@ line-length = 100
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]
+select = [
+    "E", "F", "I", "UP", "B", "SIM",
+    "RUF",    # ruff-specific checks
+    "C4",     # idiomatic comprehensions
+    "PTH",    # pathlib instead of os.path
+    "N",      # PEP 8 naming
+    "S",      # security (bandit): hardcoded secrets, eval, requests without timeout
+    "ASYNC",  # async pitfalls (FastAPI)
+]
+# Typographic characters are legitimate in Portuguese text.
+allowed-confusables = ["–", "‘", "’"]
+
+[tool.ruff.lint.per-file-ignores]
+# assert is the pytest idiom; scripts use it for data-invariant guards.
+"tests/**" = ["S101"]
+"scripts/**" = ["S101"]
 
 [tool.mypy]
 python_version = "3.12"

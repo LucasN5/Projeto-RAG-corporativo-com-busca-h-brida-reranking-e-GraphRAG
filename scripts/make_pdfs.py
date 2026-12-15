@@ -30,7 +30,7 @@ DEFAULT_PATTERN = "contrato-*"
 # Core PDF fonts are latin-1 only; map the few non latin-1 characters the LLM uses.
 LATIN1_REPLACEMENTS = {
     "—": "-", "–": "-", "“": '"', "”": '"', "‘": "'", "’": "'", "…": "...",
-    "•": "-", "→": "->", "≤": "<=", "≥": ">=", " ": " ", " ": " ",
+    "•": "-", "→": "->", "≤": "<=", "≥": ">=", "\u00a0": " ", "\u202f": " ",
 }  # fmt: skip
 
 FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)

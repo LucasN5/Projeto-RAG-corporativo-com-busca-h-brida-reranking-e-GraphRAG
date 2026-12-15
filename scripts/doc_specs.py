@@ -276,7 +276,7 @@ def meeting_docs(ix: WorldIndex) -> list[DocSpec]:
                     m.policy_ids,
                     [ix.contracts[c].supplier_id for c in m.contract_ids],
                     ix.people_named_in(list(m.decisions)),
-                ),  # fmt: skip
+                ),
                 facts={"meeting": ix.meeting_facts(m)},
                 extra_instructions=(
                     "Estruture como ata: cabeçalho (número, data, participantes com cargos), "
@@ -347,7 +347,7 @@ def faq_docs(ix: WorldIndex) -> list[DocSpec]:
                     topic.contract_ids,
                     [c.supplier_id for c in contracts],
                     [p.owner_id for p in policies],
-                ),  # fmt: skip
+                ),
                 facts={
                     "policies": [ix.policy_facts(p) for p in policies],
                     "contracts": [ix.contract_facts(c) for c in contracts],
@@ -416,7 +416,7 @@ def notice_docs(ix: WorldIndex) -> list[DocSpec]:
                     m.contract_ids,
                     m.policy_ids,
                     ix.people_named_in(list(m.decisions)),
-                ),  # fmt: skip
+                ),
                 facts={"meeting": ix.meeting_facts(m)},
                 extra_instructions=(
                     "Escreva um comunicado interno resumindo as decisões da reunião para toda a "

@@ -77,7 +77,7 @@ class DocReport:
 
 
 def norm_money(text: str) -> str:
-    return text.replace(" ", "").replace(" ", "")
+    return text.replace(" ", "").replace("\u00a0", "")
 
 
 def money_in(text: str) -> set[str]:
@@ -249,7 +249,8 @@ def main() -> None:
     settings = get_settings()
     specs = build_doc_specs(load_world())
     if args.sample:
-        specs = random.Random(args.seed).sample(specs, min(args.sample, len(specs)))
+        rng = random.Random(args.seed)  # noqa: S311 - sampling, not crypto
+        specs = rng.sample(specs, min(args.sample, len(specs)))
 
     reports: list[DocReport] = []
     not_found: list[str] = []
