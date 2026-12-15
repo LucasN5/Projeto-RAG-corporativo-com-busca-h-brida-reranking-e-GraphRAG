@@ -99,7 +99,7 @@ class Settings(BaseSettings):
     fusion_candidates: int = 50
 
     # Retrieval and answer generation
-    retriever: str = "dense"  # dense | sparse | hybrid (see src/retrieval/factory.py)
+    retriever: str = "hybrid"  # dense | sparse | hybrid (see src/retrieval/factory.py)
     retrieval_k: int = 5
     retrieval_k_max: int = 20
     answer_model: str = "claude-haiku-5-5"
