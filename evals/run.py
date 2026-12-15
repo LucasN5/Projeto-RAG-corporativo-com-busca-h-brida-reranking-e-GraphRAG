@@ -1,0 +1,265 @@
+"""Run the golden dataset through retrieval and generation and record the metrics.
+
+Retrieval (questions with expected documents), at document level:
+  recall@5 and recall@10 (expected docs among the docs of the top-k chunks) and MRR.
+Generation (all questions), with Claude Haiku 5.5 as judge:
+  faithfulness (answered questions only), answer relevancy, correctness, plus abstention:
+  unanswerable questions should be declined, answerable ones should not.
+
+Usage: uv run python -m evals.run [--retriever dense] [--limit N] [--no-generation]
+Writes evals/results/<timestamp>_<retriever>.json (commit it).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+from collections.abc import Callable
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel
+from qdrant_client import QdrantClient
+
+from evals.judge import JudgeError, judge_answer
+from evals.metrics import mean, ranked_doc_ids, recall, reciprocal_rank
+from src.config import Settings, get_settings
+from src.costs import BudgetedMessages, CostTracker, make_anthropic_client
+from src.embeddings import Embedder, make_embedder, make_rate_limiter
+from src.generation.answer import generate_answer
+from src.retrieval.base import Retriever, ScoredChunk
+from src.retrieval.dense import DenseRetriever
+
+RetrieverFactory = Callable[[QdrantClient, Embedder, Settings], Retriever]
+RETRIEVERS: dict[str, RetrieverFactory] = {"dense": DenseRetriever}
+UNANSWERABLE = "sem_resposta"
+
+
+class GoldenQuestion(BaseModel):
+    id: str
+    question: str
+    expected_answer: str
+    expected_doc_ids: list[str]
+    type: str
+
+
+class QuestionResult(BaseModel):
+    id: str
+    type: str
+    question: str
+    expected_doc_ids: list[str]
+    retrieved_doc_ids: list[str]
+    recall: dict[str, float | None]
+    reciprocal_rank: float | None
+    answer: str | None = None
+    cited_doc_ids: list[str] = []
+    answered: bool | None = None
+    citation_recall: float | None = None
+    faithfulness: float | None = None
+    answer_relevancy: float | None = None
+    correctness: float | None = None
+    judge_rationale: str | None = None
+    error: str | None = None
+
+
+class PrecomputedQueries:
+    """Embedder that serves query vectors computed beforehand in one batch."""
+
+    def __init__(self, vectors: dict[str, list[float]]) -> None:
+        self._vectors = vectors
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._vectors[text]
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        raise NotImplementedError("evals only embed queries")
+
+
+def load_golden(path: Path) -> list[GoldenQuestion]:
+    with path.open(encoding="utf-8") as f:
+        return [GoldenQuestion.model_validate_json(line) for line in f if line.strip()]
+
+
+def retrieval_metrics(
+    q: GoldenQuestion, retriever: Retriever, ks: tuple[int, ...]
+) -> tuple[list[ScoredChunk], QuestionResult]:
+    chunks = retriever.retrieve(q.question, max(ks))
+    ranked = ranked_doc_ids(chunks)
+    answerable = bool(q.expected_doc_ids)
+    result = QuestionResult(
+        id=q.id,
+        type=q.type,
+        question=q.question,
+        expected_doc_ids=q.expected_doc_ids,
+        retrieved_doc_ids=ranked,
+        recall={
+            f"@{k}": recall(ranked_doc_ids(chunks[:k]), q.expected_doc_ids) if answerable else None
+            for k in ks
+        },
+        reciprocal_rank=reciprocal_rank(ranked, q.expected_doc_ids) if answerable else None,
+    )
+    return chunks, result
+
+
+def score_declined(result: QuestionResult) -> None:
+    """A declined answer is right for unanswerable questions and wrong otherwise."""
+    right = 1.0 if result.type == UNANSWERABLE else 0.0
+    result.answer_relevancy = right
+    result.correctness = right
+
+
+def generation_metrics(
+    q: GoldenQuestion,
+    chunks: list[ScoredChunk],
+    result: QuestionResult,
+    messages: BudgetedMessages,
+    settings: Settings,
+) -> None:
+    context = chunks[: settings.retrieval_k]
+    answer = generate_answer(q.question, context, messages, settings)
+    result.answer = answer.answer
+    result.cited_doc_ids = [c.doc_id for c in answer.citations]
+    result.answered = bool(answer.citations)
+    if q.expected_doc_ids:
+        result.citation_recall = recall(result.cited_doc_ids, q.expected_doc_ids)
+    if not result.answered:
+        score_declined(result)
+        return
+    try:
+        verdict = judge_answer(
+            q.question, q.expected_answer, answer.answer, context, messages, settings
+        )
+    except JudgeError as e:
+        result.error = str(e)
+        return
+    result.faithfulness = round(verdict.faithfulness, 4)
+    result.answer_relevancy = verdict.relevancy_score
+    result.correctness = verdict.correctness_score
+    result.judge_rationale = verdict.rationale
+
+
+def summarize(results: list[QuestionResult], ks: tuple[int, ...]) -> dict[str, Any]:
+    answerable = [r for r in results if r.expected_doc_ids]
+    unanswerable = [r for r in results if not r.expected_doc_ids]
+    summary: dict[str, Any] = {
+        "n_questions": len(results),
+        **{f"recall@{k}": mean(r.recall[f"@{k}"] for r in answerable) for k in ks},
+        "mrr": mean(r.reciprocal_rank for r in answerable),
+        "faithfulness": mean(r.faithfulness for r in results),
+        "answer_relevancy": mean(r.answer_relevancy for r in results),
+        "correctness": mean(r.correctness for r in results),
+        "citation_recall": mean(r.citation_recall for r in answerable),
+    }
+    if any(r.answered is not None for r in results):
+        summary["declined_unanswerable"] = mean(
+            float(not r.answered) for r in unanswerable if r.answered is not None
+        )
+        summary["declined_answerable"] = mean(
+            float(not r.answered) for r in answerable if r.answered is not None
+        )
+    return summary
+
+
+def by_type(results: list[QuestionResult], ks: tuple[int, ...]) -> dict[str, Any]:
+    types = sorted({r.type for r in results})
+    return {t: summarize([r for r in results if r.type == t], ks) for t in types}
+
+
+def git_commit() -> str:
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],  # noqa: S607
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    return out.stdout.strip()
+
+
+def run_config(settings: Settings, retriever: str, generation: bool) -> dict[str, Any]:
+    return {
+        "retriever": retriever,
+        "embeddings_model": settings.embeddings_model,
+        "embeddings_dim": settings.embeddings_dim,
+        "chunk_max_chars": settings.chunk_max_chars,
+        "chunk_overlap_chars": settings.chunk_overlap_chars,
+        "answer_k": settings.retrieval_k,
+        "answer_model": settings.answer_model if generation else None,
+        "answer_effort": settings.answer_effort if generation else None,
+        "judge_model": settings.judge_model if generation else None,
+    }
+
+
+def format_summary(summary: dict[str, Any]) -> str:
+    return " | ".join(
+        f"{k}: {v:.3f}" if isinstance(v, float) else f"{k}: {v}" for k, v in summary.items()
+    )
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--retriever", choices=sorted(RETRIEVERS), default="dense")
+    parser.add_argument("--limit", type=int, help="evaluate only the first N questions")
+    parser.add_argument(
+        "--no-generation", action="store_true", help="retrieval metrics only (no LLM calls)"
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    settings = get_settings()
+    ks = settings.eval_ks
+    generation = not args.no_generation
+    questions = load_golden(settings.golden_path)[: args.limit]
+    tracker = CostTracker("evals.run", settings)
+
+    qdrant = QdrantClient(url=settings.qdrant_url)
+    if not qdrant.collection_exists(settings.qdrant_collection):
+        raise SystemExit("Qdrant collection not found: run `uv run python -m src.ingest data/raw`")
+
+    try:
+        embedder = make_embedder(tracker, make_rate_limiter(settings), settings)
+        texts = [q.question for q in questions]
+        vectors = dict(zip(texts, embedder.embed_queries(texts), strict=True))
+        retriever = RETRIEVERS[args.retriever](qdrant, PrecomputedQueries(vectors), settings)
+        messages = (
+            BudgetedMessages(make_anthropic_client(settings), tracker) if generation else None
+        )
+
+        results: list[QuestionResult] = []
+        for q in questions:
+            chunks, result = retrieval_metrics(q, retriever, ks)
+            if messages is not None:
+                generation_metrics(q, chunks, result, messages, settings)
+            results.append(result)
+            print(
+                f"{q.id} [{q.type}] recall@5={result.recall[f'@{ks[0]}']} "
+                f"answered={result.answered} correctness={result.correctness}"
+            )
+
+        summary = summarize(results, ks)
+        stamp = datetime.now(UTC)
+        report = {
+            "timestamp": stamp.isoformat(timespec="seconds"),
+            "git_commit": git_commit(),
+            "config": run_config(settings, args.retriever, generation),
+            "summary": summary,
+            "by_type": by_type(results, ks),
+            "cost_usd": round(tracker.run_cost, 6),
+            "questions": [r.model_dump() for r in results],
+        }
+        settings.eval_results_dir.mkdir(parents=True, exist_ok=True)
+        path = settings.eval_results_dir / f"{stamp:%Y%m%d-%H%M%S}_{args.retriever}.json"
+        path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"\n{format_summary(summary)}\nSaved {path}")
+    finally:
+        print(tracker.report())
+
+
+if __name__ == "__main__":
+    main()

@@ -150,6 +150,10 @@ class VoyageEmbedder:
     def embed_query(self, text: str) -> list[float]:
         return self._embed([text], "query")[0]
 
+    def embed_queries(self, texts: list[str]) -> list[list[float]]:
+        """Many queries in as few requests as possible (evals)."""
+        return self._embed(texts, "query")
+
 
 def make_embedder(
     tracker: CostTracker,

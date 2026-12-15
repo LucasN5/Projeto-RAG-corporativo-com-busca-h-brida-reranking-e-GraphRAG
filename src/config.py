@@ -54,6 +54,8 @@ class Settings(BaseSettings):
     # Models
     docs_model: str = "claude-haiku-5-5"
     judge_model: str = "claude-haiku-5-5"
+    judge_effort: str = "medium"
+    judge_max_tokens: int = 4000
     extraction_model: str = "claude-haiku-5-5"
     model_prices: dict[str, ModelPrice] = Field(default_factory=_default_model_prices)
 
@@ -95,6 +97,11 @@ class Settings(BaseSettings):
     answer_effort: str = "medium"
     answer_max_tokens: int = 4000
     snippet_max_chars: int = 300
+
+    # Evals (evals/run.py)
+    golden_path: Path = Path("evals/golden.jsonl")
+    eval_results_dir: Path = Path("evals/results")
+    eval_ks: tuple[int, ...] = (5, 10)
 
     # Cost control
     budget_total_usd: float = 5.0
