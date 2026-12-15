@@ -89,8 +89,17 @@ class Settings(BaseSettings):
     qdrant_url: str = "http://localhost:6333"
     qdrant_collection: str = "chunks"
     dense_vector_name: str = "dense"
+    sparse_vector_name: str = "bm25"
+    qdrant_batch_size: int = 256
+
+    # Sparse retrieval (BM25) and hybrid fusion (RRF)
+    bm25_k1: float = 1.2
+    bm25_b: float = 0.75
+    rrf_k: int = 60
+    fusion_candidates: int = 50
 
     # Retrieval and answer generation
+    retriever: str = "dense"  # dense | sparse | hybrid (see src/retrieval/factory.py)
     retrieval_k: int = 5
     retrieval_k_max: int = 20
     answer_model: str = "claude-haiku-5-5"

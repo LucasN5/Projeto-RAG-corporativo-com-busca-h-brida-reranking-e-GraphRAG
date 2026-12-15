@@ -1,0 +1,49 @@
+import pytest
+from qdrant_client import QdrantClient
+
+from src.config import Settings
+from src.ingest.indexing import index_chunks
+from src.retrieval.factory import build_retriever
+from src.retrieval.sparse import SparseRetriever
+from tests.src.conftest import FakeEmbedder
+from tests.src.ingest.test_indexing import chunk
+
+CHUNKS = [
+    chunk("contrato-c04#0", "Vigilância patrimonial dos centros de distribuição"),
+    chunk("contrato-c05#0", "Renovação do C04 de vigilância com monitoramento por câmeras"),
+    chunk("pol-rh-01#0", "Férias devem ser solicitadas com 45 dias de antecedência"),
+]
+
+
+@pytest.fixture
+def client(settings: Settings) -> QdrantClient:
+    qdrant = QdrantClient(":memory:")
+    index_chunks(qdrant, FakeEmbedder(), CHUNKS, settings)
+    return qdrant
+
+
+def test_sparse_retriever_matches_identifiers(client: QdrantClient, settings: Settings) -> None:
+    results = SparseRetriever(client, settings).retrieve("o que diz o C04?", k=3)
+    assert {r.doc_id for r in results} == {"contrato-c04", "contrato-c05"}
+
+
+def test_sparse_retriever_ranks_by_bm25(client: QdrantClient, settings: Settings) -> None:
+    results = SparseRetriever(client, settings).retrieve("antecedência das férias", k=3)
+    assert results[0].doc_id == "pol-rh-01"
+    assert results[0].score > 0
+
+
+def test_query_without_terms_returns_nothing(client: QdrantClient, settings: Settings) -> None:
+    assert SparseRetriever(client, settings).retrieve("de que", k=3) == []
+
+
+@pytest.mark.parametrize("name", ["dense", "sparse", "hybrid"])
+def test_factory_builds_every_variant(client: QdrantClient, settings: Settings, name: str) -> None:
+    results = build_retriever(name, client, FakeEmbedder(), settings).retrieve("férias", k=2)
+    assert results
+    assert len(results) <= 2
+
+
+def test_factory_rejects_unknown_name(client: QdrantClient, settings: Settings) -> None:
+    with pytest.raises(ValueError, match="unknown retriever"):
+        build_retriever("graph", client, FakeEmbedder(), settings)

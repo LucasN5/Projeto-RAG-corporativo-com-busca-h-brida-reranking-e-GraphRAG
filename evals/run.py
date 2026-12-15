@@ -15,7 +15,6 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
-from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -27,13 +26,11 @@ from evals.judge import JudgeError, judge_answer
 from evals.metrics import mean, ranked_doc_ids, recall, reciprocal_rank
 from src.config import Settings, get_settings
 from src.costs import BudgetedMessages, CostTracker, make_anthropic_client
-from src.embeddings import Embedder, make_embedder, make_rate_limiter
+from src.embeddings import make_embedder, make_rate_limiter
 from src.generation.answer import generate_answer
 from src.retrieval.base import Retriever, ScoredChunk
-from src.retrieval.dense import DenseRetriever
+from src.retrieval.factory import RETRIEVERS, build_retriever
 
-RetrieverFactory = Callable[[QdrantClient, Embedder, Settings], Retriever]
-RETRIEVERS: dict[str, RetrieverFactory] = {"dense": DenseRetriever}
 UNANSWERABLE = "sem_resposta"
 
 
@@ -183,6 +180,10 @@ def git_commit() -> str:
 def run_config(settings: Settings, retriever: str, generation: bool) -> dict[str, Any]:
     return {
         "retriever": retriever,
+        "fusion_candidates": settings.fusion_candidates if retriever == "hybrid" else None,
+        "rrf_k": settings.rrf_k if retriever == "hybrid" else None,
+        "bm25_k1": settings.bm25_k1 if retriever != "dense" else None,
+        "bm25_b": settings.bm25_b if retriever != "dense" else None,
         "embeddings_model": settings.embeddings_model,
         "embeddings_dim": settings.embeddings_dim,
         "chunk_max_chars": settings.chunk_max_chars,
@@ -202,7 +203,9 @@ def format_summary(summary: dict[str, Any]) -> str:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--retriever", choices=sorted(RETRIEVERS), default="dense")
+    parser.add_argument(
+        "--retriever", choices=sorted(RETRIEVERS), help="default: retriever in src/config.py"
+    )
     parser.add_argument("--limit", type=int, help="evaluate only the first N questions")
     parser.add_argument(
         "--no-generation", action="store_true", help="retrieval metrics only (no LLM calls)"
@@ -215,6 +218,7 @@ def main() -> None:
     settings = get_settings()
     ks = settings.eval_ks
     generation = not args.no_generation
+    retriever_name = args.retriever or settings.retriever
     questions = load_golden(settings.golden_path)[: args.limit]
     tracker = CostTracker("evals.run", settings)
 
@@ -226,7 +230,7 @@ def main() -> None:
         embedder = make_embedder(tracker, make_rate_limiter(settings), settings)
         texts = [q.question for q in questions]
         vectors = dict(zip(texts, embedder.embed_queries(texts), strict=True))
-        retriever = RETRIEVERS[args.retriever](qdrant, PrecomputedQueries(vectors), settings)
+        retriever = build_retriever(retriever_name, qdrant, PrecomputedQueries(vectors), settings)
         messages = (
             BudgetedMessages(make_anthropic_client(settings), tracker) if generation else None
         )
@@ -247,14 +251,14 @@ def main() -> None:
         report = {
             "timestamp": stamp.isoformat(timespec="seconds"),
             "git_commit": git_commit(),
-            "config": run_config(settings, args.retriever, generation),
+            "config": run_config(settings, retriever_name, generation),
             "summary": summary,
             "by_type": by_type(results, ks),
             "cost_usd": round(tracker.run_cost, 6),
             "questions": [r.model_dump() for r in results],
         }
         settings.eval_results_dir.mkdir(parents=True, exist_ok=True)
-        path = settings.eval_results_dir / f"{stamp:%Y%m%d-%H%M%S}_{args.retriever}.json"
+        path = settings.eval_results_dir / f"{stamp:%Y%m%d-%H%M%S}_{retriever_name}.json"
         path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"\n{format_summary(summary)}\nSaved {path}")
     finally:

@@ -13,11 +13,11 @@ from src.config import Settings, get_settings
 from src.costs import BudgetedMessages, CostTracker, make_anthropic_client
 from src.embeddings import make_embedder, make_rate_limiter
 from src.generation.answer import Answer, generate_answer
-from src.retrieval.dense import DenseRetriever
+from src.retrieval.factory import build_retriever
 
 
 class RagService:
-    """Dense retrieval + Claude answer. Each request is one budgeted run ("api" script)."""
+    """Configured retriever + Claude answer. Each request is one budgeted run ("api" script)."""
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
@@ -28,7 +28,10 @@ class RagService:
     def ask(self, question: str, k: int) -> Answer:
         tracker = CostTracker("api", self._settings)
         embedder = make_embedder(tracker, self._limiter, self._settings)
-        chunks = DenseRetriever(self._qdrant, embedder, self._settings).retrieve(question, k)
+        retriever = build_retriever(
+            self._settings.retriever, self._qdrant, embedder, self._settings
+        )
+        chunks = retriever.retrieve(question, k)
         messages = BudgetedMessages(self._anthropic, tracker)
         return generate_answer(question, chunks, messages, self._settings)
 
