@@ -18,7 +18,7 @@ Projeto de portfólio para vaga de AI Engineer: cada técnica nova entra com gan
 ```bash
 uv sync                                  # instala dependências
 docker compose up -d                     # sobe Qdrant (e Neo4j)
-uv run python -m src.ingest data/raw     # ingere documentos
+uv run python -m src.ingest data/raw     # ingere documentos (incremental; --recreate refaz tudo)
 uv run uvicorn src.api.main:app --reload --port 8001
 uv run pytest                            # testes
 uv run ruff check . && uv run ruff format .
