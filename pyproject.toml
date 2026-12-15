@@ -4,13 +4,19 @@ version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "anthropic>=2.20.0",
+    "fastapi>=0.168.1",
     "fpdf2>=2.9.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "pypdf>=7.4.0",
+    "qdrant-client>=1.20.1",
+    "uvicorn[standard]>=0.57.0",
+    "voyageai>=0.6.1",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "ruff>=0.17.7",
@@ -46,3 +52,7 @@ allowed-confusables = ["–", "‘", "’"]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
+
+[tool.uv]
+# tokenizers 1.0.0 (pulled by voyageai) ships no wheel for linux x86_64.
+constraint-dependencies = ["tokenizers<1.0"]
