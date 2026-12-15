@@ -1,0 +1,1106 @@
+{
+  "timestamp": "2026-12-15T21:30:15+00:00",
+  "git_commit": "cf452ed",
+  "config": {
+    "retriever": "hybrid_rerank",
+    "fusion_candidates": 50,
+    "rrf_k": 60,
+    "bm25_k1": 1.2,
+    "bm25_b": 0.75,
+    "rerank_model": "BAAI/bge-reranker-base",
+    "rerank_candidates": 50,
+    "embeddings_model": "voyage-4-lite",
+    "embeddings_dim": 1024,
+    "chunk_max_chars": 1500,
+    "chunk_overlap_chars": 200,
+    "answer_k": 5,
+    "answer_model": "claude-haiku-5-5",
+    "answer_effort": "medium",
+    "judge_model": "claude-haiku-5-5"
+  },
+  "summary": {
+    "n_questions": 30,
+    "recall@5": 0.6538,
+    "recall@10": 0.8846,
+    "mrr": 0.5811,
+    "faithfulness": 0.9794,
+    "answer_relevancy": 0.9833,
+    "correctness": 0.95,
+    "citation_recall": 0.641,
+    "declined_unanswerable": 1.0,
+    "declined_answerable": 0.0
+  },
+  "by_type": {
+    "multi_hop": {
+      "n_questions": 7,
+      "recall@5": 0.4286,
+      "recall@10": 0.7143,
+      "mrr": 0.6119,
+      "faithfulness": 0.9796,
+      "answer_relevancy": 0.9286,
+      "correctness": 0.7857,
+      "citation_recall": 0.381,
+      "declined_unanswerable": null,
+      "declined_answerable": 0.0
+    },
+    "sem_resposta": {
+      "n_questions": 4,
+      "recall@5": null,
+      "recall@10": null,
+      "mrr": null,
+      "faithfulness": null,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "citation_recall": null,
+      "declined_unanswerable": 1.0,
+      "declined_answerable": null
+    },
+    "sigla": {
+      "n_questions": 6,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr": 0.8333,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "citation_recall": 1.0,
+      "declined_unanswerable": null,
+      "declined_answerable": 0.0
+    },
+    "simples": {
+      "n_questions": 7,
+      "recall@5": 0.7143,
+      "recall@10": 1.0,
+      "mrr": 0.5714,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "citation_recall": 0.7143,
+      "declined_unanswerable": null,
+      "declined_answerable": 0.0
+    },
+    "versao": {
+      "n_questions": 6,
+      "recall@5": 0.5,
+      "recall@10": 0.8333,
+      "mrr": 0.3042,
+      "faithfulness": 0.9345,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "citation_recall": 0.5,
+      "declined_unanswerable": null,
+      "declined_answerable": 0.0
+    }
+  },
+  "cost_usd": 0.022249,
+  "questions": [
+    {
+      "id": "q001",
+      "type": "simples",
+      "question": "Qual é o valor total do contrato com a TransLog para locação de caminhões pesados?",
+      "expected_doc_ids": [
+        "contrato-c01"
+      ],
+      "retrieved_doc_ids": [
+        "contrato-c01",
+        "contrato-c14",
+        "ata-m03",
+        "comunicado-m03",
+        "comunicado-contrato-c01"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 1.0,
+      "answer": "O valor total do contrato C01 com a TransLog Frotas Ltda., para locação de 40 caminhões pesados com manutenção inclusa, é de **R$ 4.800.000,00** (quatro milhões e oitocentos mil reais) [contrato-c01][ata-m03]. A vigência é de 01/02/2024 a 31/01/2027, totalizando 36 meses [ata-m03].\n\nHá também o contrato C14, com a mesma fornecedora, cujo valor total é de R$ 1.150.000,00 [contrato-c14]. Porém, os trechos disponíveis não descrevem o objeto do C14, então não é possível confirmar se ele se refere a caminhões pesados.",
+      "cited_doc_ids": [
+        "contrato-c01",
+        "ata-m03",
+        "contrato-c14"
+      ],
+      "answered": true,
+      "citation_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta identifica corretamente o valor de R$ 4.800.000,00 do contrato C01 para locação de caminhões pesados, como esperado. Afirmações: valor R$ 4.800.000,00 (apoiado), 40 caminhões com manutenção (apoiado), vigência 01/02/2024 a 31/01/2027 (apoiado pela ata), 36 meses (apoiado), valor do C14 R$ 1.150.000,00 (apoiado), e a afirmação de que os trechos não descrevem o objeto do C14 (não é factual sobre o contrato, mas é uma observação sobre os trechos). Total de afirmações factuais: 5 (valor C01, 40 caminhões, vigência, 36 meses, valor C14); todas apoiadas. A resposta é direta e cautelosa sobre o C14, sem inventar objeto. Relevância alta, correção total.",
+      "error": null
+    },
+    {
+      "id": "q002",
+      "type": "simples",
+      "question": "Quem é o responsável pela Política de Backup e Recuperação de Desastres?",
+      "expected_doc_ids": [
+        "pol-ti-03-v1-0"
+      ],
+      "retrieved_doc_ids": [
+        "manual-pol-ti-03",
+        "comunicado-m08",
+        "pol-ti-03-v1-0"
+      ],
+      "recall": {
+        "@5": 0.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 0.3333333333333333,
+      "answer": "O responsável pela Política de Backup e Recuperação de Desastres (POL-TI-03) é **Patrícia Nogueira, Gerente de Infraestrutura**. O gestor da área de Tecnologia da Informação é André Kobayashi [manual-pol-ti-03].",
+      "cited_doc_ids": [
+        "manual-pol-ti-03"
+      ],
+      "answered": true,
+      "citation_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta identifica corretamente Patrícia Nogueira, Gerente de Infraestrutura, como responsável pela POL-TI-03, conforme o trecho do documento. Afirmações: (1) Patrícia Nogueira é responsável pela política; (2) ela é Gerente de Infraestrutura; (3) o código é POL-TI-03; (4) o gestor da área é André Kobayashi. Todas estão apoiadas pelo cabeçalho do documento manual-pol-ti-03. Responde diretamente à pergunta e está alinhada à resposta esperada, com informação extra correta.",
+      "error": null
+    },
+    {
+      "id": "q003",
+      "type": "simples",
+      "question": "Qual é o prazo para enviar um pedido de reembolso de despesas médicas?",
+      "expected_doc_ids": [
+        "pol-rh-03-v1-0"
+      ],
+      "retrieved_doc_ids": [
+        "manual-pol-rh-03",
+        "comunicado-m04",
+        "pol-rh-03-v1-0",
+        "faq-rh-reembolso-medico",
+        "faq-rh-beneficios"
+      ],
+      "recall": {
+        "@5": 0.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 0.3333333333333333,
+      "answer": "O pedido de reembolso deve ser enviado em até **60 dias após a data do atendimento** [manual-pol-rh-03][comunicado-m04]. Pedidos enviados depois desse período não são considerados [manual-pol-rh-03].\n\nSegundo o comunicado, essa regra faz parte da POL-RH-03, versão 1.0, em vigor desde 01/03/2024 [comunicado-m04].",
+      "cited_doc_ids": [
+        "manual-pol-rh-03",
+        "comunicado-m04"
+      ],
+      "answered": true,
+      "citation_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta afirma que o pedido deve ser enviado em até 60 dias após o atendimento, que pedidos posteriores não são considerados, que a política é a POL-RH-03 e que a versão 1.0 está em vigor desde 01/03/2024. Todas as quatro afirmações estão apoiadas pelos trechos: o prazo de 60 dias aparece no manual e no comunicado, a não consideração após o prazo está no Passo 2, e versão, vigência e código constam do comunicado M04. A resposta responde diretamente à pergunta e está alinhada com a resposta esperada.",
+      "error": null
+    },
+    {
+      "id": "q004",
+      "type": "simples",
+      "question": "Até quando vai o contrato de vale-refeição e vale-alimentação?",
+      "expected_doc_ids": [
+        "contrato-c06"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-contrato-c06",
+        "manual-contrato-c06",
+        "contrato-c06",
+        "ata-m06",
+        "comunicado-pol-fin-01-v1-0",
+        "manual-pol-fin-01"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 0.3333333333333333,
+      "answer": "O contrato de vale-refeição e vale-alimentação (C06) vai até **31/12/2027** (31 de dezembro de 2027) [contrato-c06]. A vigência começou em 01/01/2025, o que corresponde a 36 meses [ata-m06].",
+      "cited_doc_ids": [
+        "contrato-c06",
+        "ata-m06"
+      ],
+      "answered": true,
+      "citation_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta informa corretamente que o contrato C06 vai até 31/12/2027, com citação a contrato-c06, que sustenta a data. As afirmações adicionais são que a vigência começou em 01/01/2025 (suportado por contrato-c06 e ata-m06) e que corresponde a 36 meses (suportado pela ata-m06). Todas as afirmações factuais são apoiadas pelos trechos, e a resposta é direta e completa para a pergunta.",
+      "error": null
+    },
+    {
+      "id": "q005",
+      "type": "simples",
+      "question": "Quanto a empresa paga de bônus por indicação de um candidato contratado?",
+      "expected_doc_ids": [
+        "pol-rh-04-v1-0"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-pol-rh-04-v1-0",
+        "pol-rh-04-v1-0",
+        "faq-rh-indicacao",
+        "manual-pol-rh-04",
+        "comunicado-m06",
+        "ata-m06"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 0.5,
+      "answer": "A empresa paga **R$ 2.500,00** de bônus por indicação de candidato contratado. O pagamento ocorre somente após **90 dias de permanência** do indicado na empresa, contados a partir da data de admissão [pol-rh-04-v1-0]. O bônus é devido apenas se o indicado tiver sido contratado [manual-pol-rh-04]. Além disso, a indicação deve ser registrada no RH antes do início do processo seletivo do candidato [pol-rh-04-v1-0].\n\nOs trechos disponíveis são da versão 1.0 da POL-RH-04. Não encontrei nos documentos fornecidos nenhuma versão posterior, então, se houver atualização, vale confirmar com o RH.",
+      "cited_doc_ids": [
+        "pol-rh-04-v1-0",
+        "manual-pol-rh-04"
+      ],
+      "answered": true,
+      "citation_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta traz o valor correto (R$ 2.500,00) e o prazo correto (90 dias de permanência do indicado), ambos apoiados por pol-rh-04-v1-0 e pelo manual. As demais afirmações (contagem a partir da admissão, condição de contratação, registro prévio no RH e a ressalva sobre a versão 1.0) também estão nos trechos. Contei seis afirmações e todas estão apoiadas. A resposta trata diretamente da pergunta e está correta.",
+      "error": null
+    },
+    {
+      "id": "q006",
+      "type": "simples",
+      "question": "Qual é o limite mensal do cartão corporativo?",
+      "expected_doc_ids": [
+        "pol-fin-03-v1-0"
+      ],
+      "retrieved_doc_ids": [
+        "faq-rh-viagens",
+        "pol-fin-03-v1-0",
+        "comunicado-pol-fin-03-v1-0",
+        "manual-pol-fin-03",
+        "comunicado-m05",
+        "ata-m05"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 0.5,
+      "answer": "O limite mensal do cartão corporativo é de **R$ 5.000,00 por portador**. Nenhuma despesa que ultrapasse esse valor no período mensal pode ser feita com o cartão [pol-fin-03-v1-0].\n\nEssa é a regra da POL-FIN-03, versão 1.0, a única versão que aparece nos documentos consultados [faq-rh-viagens][comunicado-pol-fin-03-v1-0]. Os trechos não informam se existe uma versão mais recente.",
+      "cited_doc_ids": [
+        "pol-fin-03-v1-0",
+        "faq-rh-viagens",
+        "comunicado-pol-fin-03-v1-0"
+      ],
+      "answered": true,
+      "citation_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta informa corretamente o limite de R$ 5.000,00 por portador por mês, conforme a POL-FIN-03. Afirmações: (1) limite R$ 5.000,00 por mês por portador — apoiada; (2) nenhuma despesa acima desse valor no período mensal — apoiada pela POL-FIN-03 item 1; (3) a POL-FIN-03 versão 1.0 é a única versão nos documentos — apoiada pela ausência de outras versões nos trechos e pelos títulos/IDs; (4) os trechos não informam versão mais recente — é uma afirmação sobre os documentos, apoiada pela ausência de menção. Todas as afirmações factuais têm suporte. A resposta é direta e correta, com a ressalva de versão adicionada de forma apropriada.",
+      "error": null
+    },
+    {
+      "id": "q007",
+      "type": "simples",
+      "question": "O que foi decidido sobre o fornecimento de combustível na reunião de revisão dos contratos com vencimento em 2026?",
+      "expected_doc_ids": [
+        "ata-m10"
+      ],
+      "retrieved_doc_ids": [
+        "ata-m10",
+        "comunicado-m10",
+        "manual-contrato-c15"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 1.0,
+      "answer": "Na reunião, decidiu-se **iniciar uma cotação para substituir o fornecimento de combustível (C02) até 31/03/2026** [ata-m10][comunicado-m10].\n\nO contrato C02 é de fornecimento de diesel S10 e Arla 32, com a Combustíveis Rota Sul S.A., no valor de R$ 2.350.000,00. A vigência vai de 01/07/2024 a 30/06/2026 [ata-m10]. A aprovação está a cargo de Carlos Eduardo Lima, e a área gestora é Compras [ata-m10].",
+      "cited_doc_ids": [
+        "ata-m10",
+        "comunicado-m10"
+      ],
+      "answered": true,
+      "citation_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta traz a decisão esperada (iniciar cotação para substituir o fornecimento de combustível C02 até 31/03/2026), citada corretamente nas atas e no comunicado. As informações adicionais sobre o contrato (diesel S10 e Arla 32, Combustíveis Rota Sul S.A., R$ 2.350.000,00, vigência 01/07/2024 a 30/06/2026, aprovador Carlos Eduardo Lima, área Compras) estão todas nos trechos. Foram identificadas 7 afirmações, todas apoiadas. A resposta trata diretamente da pergunta e está correta.",
+      "error": null
+    },
+    {
+      "id": "q008",
+      "type": "sigla",
+      "question": "Qual é o fornecedor do contrato C07?",
+      "expected_doc_ids": [
+        "contrato-c07"
+      ],
+      "retrieved_doc_ids": [
+        "manual-contrato-c07",
+        "contrato-c07",
+        "faq-rh-reembolso-medico",
+        "comunicado-contrato-c07"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 0.5,
+      "answer": "O fornecedor do contrato C07 é a SaúdeVida Planos de Saúde S.A. [contrato-c07][manual-contrato-c07]\n\nO contrato é de plano de saúde e odontológico corporativo, extensivo a dependentes dos colaboradores elegíveis da Nexora Logística S.A. [contrato-c07][faq-rh-reembolso-medico]",
+      "cited_doc_ids": [
+        "contrato-c07",
+        "manual-contrato-c07",
+        "faq-rh-reembolso-medico"
+      ],
+      "answered": true,
+      "citation_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta identifica corretamente o fornecedor como SaúdeVida Planos de Saúde S.A., alinhado ao esperado, e descreve o objeto do contrato (plano de saúde e odontológico corporativo extensivo a dependentes), que também consta da resposta esperada. Afirmações: (1) fornecedor é SaúdeVida Planos de Saúde S.A.; (2) contrato é de plano de saúde e odontológico corporativo; (3) extensivo a dependentes; (4) dos colaboradores elegíveis; (5) da Nexora Logística S.A. Todas são apoiadas pelos trechos (contrato-c07 cláusula 1.1; FAQ seção 1 identifica Nexora como contratante). Relevância alta e resposta completa.",
+      "error": null
+    },
+    {
+      "id": "q009",
+      "type": "sigla",
+      "question": "Do que trata a POL-JUR-04?",
+      "expected_doc_ids": [
+        "pol-jur-04-v1-0"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-pol-jur-04-v1-0",
+        "pol-jur-04-v1-0",
+        "comunicado-pol-rh-04-v1-0",
+        "manual-pol-jur-04",
+        "ata-m07"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 0.5,
+      "answer": "A POL-JUR-04 é a Política do Canal de Denúncias da Nexora Logística S.A. Ela estabelece as diretrizes para o recebimento, o tratamento e a apuração de denúncias de condutas irregulares, com um canal confiável, independente e acessível a colaboradores, prestadores de serviço e parceiros [pol-jur-04-v1-0]. Ela também define as garantias para quem registra a denúncia [comunicado-pol-jur-04-v1-0].\n\nOs trechos consultados tratam principalmente de:\n\n- **Objetivo:** permitir que possíveis desvios de conduta, irregularidades ou descumprimento de normas internas sejam comunicados de forma segura e formal [comunicado-pol-jur-04-v1-0].\n- **Anonimato:** a denúncia pode ser feita sem identificação [comunicado-pol-jur-04-v1-0].\n- **Prazo de resposta:** toda denúncia recebe resposta em até 30 dias [comunicado-pol-jur-04-v1-0].\n- **Proteção ao denunciante:** retaliação contra denunciantes de boa-fé é tratada como falta grave [comunicado-pol-jur-04-v1-0].\n- **Confidencialidade:** as informações são tratadas apenas por pessoas diretamente envolvidas na apuração, e os dados pessoais seguem a legislação de proteção de dados [pol-jur-04-v1-0][comunicado-pol-jur-04-v1-0].\n\nOs trechos disponíveis são da versão 1.0 da política.",
+      "cited_doc_ids": [
+        "pol-jur-04-v1-0",
+        "comunicado-pol-jur-04-v1-0"
+      ],
+      "answered": true,
+      "citation_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta identifica corretamente a POL-JUR-04 como a Política do Canal de Denúncias da Nexora, alinhada à resposta esperada. As afirmações sobre diretrizes, objetivo, anonimato, prazo de 30 dias, proteção ao denunciante, confidencialidade e versão 1.0 estão todas apoiadas pelos trechos. A resposta trata diretamente da pergunta.",
+      "error": null
+    },
+    {
+      "id": "q010",
+      "type": "sigla",
+      "question": "Quem aprovou o C13 e qual é o valor dele?",
+      "expected_doc_ids": [
+        "contrato-c13"
+      ],
+      "retrieved_doc_ids": [
+        "contrato-c13",
+        "comunicado-m08",
+        "ata-m08",
+        "comunicado-contrato-c13",
+        "manual-contrato-c13"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 1.0,
+      "answer": "**Aprovador:** Patrícia Nogueira, Gerente de Infraestrutura da área de Tecnologia da Informação, sob supervisão de André Kobayashi [contrato-c13]. A reunião M08 também registra a aprovação por Patrícia Nogueira [comunicado-m08][ata-m08].\n\n**Valor:** R$ 150.000,00 (cento e cinquenta mil reais) [contrato-c13][comunicado-m08].\n\nPela alçada da POL-COMP-02 em sua versão 2.1, contratos de até R$ 200.000,00 são aprovados pelo gerente da área, o que se aplica a este caso [contrato-c13].",
+      "cited_doc_ids": [
+        "contrato-c13",
+        "comunicado-m08",
+        "ata-m08"
+      ],
+      "answered": true,
+      "citation_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta identifica corretamente Patrícia Nogueira, Gerente de Infraestrutura de TI, como aprovadora, e o valor de R$ 150.000,00. Essas informações constam no contrato C13 e nas atas M08. As afirmações extras, como a supervisão de André Kobayashi e a alçada de R$ 200.000,00 da POL-COMP-02 v2.1, também são sustentadas pelos trechos. São 6 afirmações, todas apoiadas. A resposta trata diretamente da pergunta e coincide com a resposta esperada.",
+      "error": null
+    },
+    {
+      "id": "q011",
+      "type": "sigla",
+      "question": "Quais são o RPO e o RTO definidos na POL-TI-03?",
+      "expected_doc_ids": [
+        "pol-ti-03-v1-0"
+      ],
+      "retrieved_doc_ids": [
+        "pol-ti-03-v1-0",
+        "comunicado-m08",
+        "comunicado-pol-ti-03-v1-0",
+        "ata-m08",
+        "manual-pol-ti-03"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 1.0,
+      "answer": "O RPO é de **24 horas** e o RTO é de **8 horas** para os sistemas críticos [pol-ti-03-v1-0]. Esses valores constam da versão 1.0 da política, que é a única versão apresentada nos documentos [comunicado-pol-ti-03-v1-0].",
+      "cited_doc_ids": [
+        "pol-ti-03-v1-0",
+        "comunicado-pol-ti-03-v1-0"
+      ],
+      "answered": true,
+      "citation_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta informa corretamente RPO de 24 horas e RTO de 8 horas para sistemas críticos, conforme pol-ti-03-v1-0 seção 4.3 e os comunicados. Afirmações: RPO de 24h, RTO de 8h, aplicação a sistemas críticos e a versão 1.0 ser a única apresentada nos documentos; todas são sustentadas pelos trechos, pois todos os documentos da política são da versão 1.0. Responde diretamente à pergunta e coincide com a resposta esperada.",
+      "error": null
+    },
+    {
+      "id": "q012",
+      "type": "sigla",
+      "question": "Quem participou da reunião M02?",
+      "expected_doc_ids": [
+        "ata-m02"
+      ],
+      "retrieved_doc_ids": [
+        "ata-m02",
+        "comunicado-m02"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 1.0,
+      "answer": "Participaram da reunião M02 quatro pessoas, todas da área de Tecnologia da Informação:\n\n- **André Kobayashi**, Diretor de Tecnologia da Informação [ata-m02][comunicado-m02]\n- **Rafael Duarte**, Coordenador de Segurança da Informação [ata-m02][comunicado-m02]\n- **Patrícia Nogueira**, Gerente de Infraestrutura [ata-m02][comunicado-m02]\n- **Camila Barros**, Analista de Sistemas [ata-m02][comunicado-m02]",
+      "cited_doc_ids": [
+        "ata-m02",
+        "comunicado-m02"
+      ],
+      "answered": true,
+      "citation_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta lista os quatro participantes com cargos corretos, conforme o cabeçalho da ata e o comunicado. Afirmações: quatro nomes com cargos (4 afirmações) e que todos são da área de TI (1 afirmação), todas apoiadas pelos trechos. Total de 5 afirmações, todas suportadas. Coincide com a resposta esperada.",
+      "error": null
+    },
+    {
+      "id": "q013",
+      "type": "sigla",
+      "question": "Qual é a data de término do C04?",
+      "expected_doc_ids": [
+        "contrato-c04"
+      ],
+      "retrieved_doc_ids": [
+        "contrato-c04",
+        "contrato-c09",
+        "ata-m09",
+        "comunicado-contrato-c04",
+        "manual-contrato-c04",
+        "comunicado-m09"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 1.0,
+      "answer": "A data de término do contrato C04 é **31/08/2025** (31 de agosto de 2025), com início em 01/09/2023 e vigência de 24 meses [contrato-c04]. O manual de gestão do contrato e a ata da reunião M09 citam a mesma data [manual-contrato-c04][ata-m09].",
+      "cited_doc_ids": [
+        "contrato-c04",
+        "manual-contrato-c04",
+        "ata-m09"
+      ],
+      "answered": true,
+      "citation_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta informa corretamente que o término do C04 é 31/08/2025, alinhado à resposta esperada. Afirmações: término 31/08/2025 (apoiado por contrato-c04, manual e ata), início 01/09/2023 (apoiado por contrato-c04), vigência de 24 meses (apoiado por contrato-c04), e que manual e ata citam a mesma data (apoiado: manual diz 31/08/2025 e ata diz término previsto 31/08/2025). Todas as afirmações são suportadas pelos trechos. Resposta direta e completa.",
+      "error": null
+    },
+    {
+      "id": "q014",
+      "type": "multi_hop",
+      "question": "Quais contratos aprovados por Carlos Eduardo Lima vencem em 2027?",
+      "expected_doc_ids": [
+        "contrato-c01",
+        "contrato-c03",
+        "contrato-c06"
+      ],
+      "retrieved_doc_ids": [
+        "contrato-c06",
+        "comunicado-contrato-c06",
+        "faq-rh-reembolso-medico",
+        "comunicado-m08",
+        "contrato-c03",
+        "comunicado-m10",
+        "comunicado-contrato-c03",
+        "manual-contrato-c06",
+        "contrato-c01"
+      ],
+      "recall": {
+        "@5": 0.6666666666666666,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 1.0,
+      "answer": "Dois contratos aprovados por Carlos Eduardo Lima vencem em 2027:\n\n- **C03** (NuvemCerta Tecnologia Ltda.), com término em 31/03/2027 [contrato-c03]\n- **C06** (Benefícios Mais Ltda.), com término em 31/12/2027 [contrato-c06][comunicado-contrato-c06]\n\nO FAQ indica que o contrato **C07** (plano de saúde) também foi aprovado por Carlos Eduardo Lima [faq-rh-reembolso-medico], mas os documentos fornecidos não informam a data de término desse contrato, então não é possível dizer se ele vence em 2027.",
+      "cited_doc_ids": [
+        "contrato-c03",
+        "contrato-c06",
+        "comunicado-contrato-c06",
+        "faq-rh-reembolso-medico"
+      ],
+      "answered": true,
+      "citation_recall": 0.6666666666666666,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.75,
+      "correctness": 0.5,
+      "judge_rationale": "A resposta cita C03 (término 31/03/2027) e C06 (término 31/12/2027), ambos com aprovação de Carlos Eduardo Lima, e todas as afirmações estão nos trechos. Ela também corretamente sinaliza que o C07 foi aprovado por Carlos, mas sem data de término informada. Porém, omite o C01 (TransLog, vence em 31/01/2027), que consta na resposta esperada e não aparece em nenhum trecho fornecido. Assim, a resposta é factualmente fiel e relevante, mas incompleta frente ao esperado.",
+      "error": null
+    },
+    {
+      "id": "q015",
+      "type": "multi_hop",
+      "question": "Qual é o valor somado dos contratos com a NuvemCerta Tecnologia?",
+      "expected_doc_ids": [
+        "contrato-c03",
+        "contrato-c13"
+      ],
+      "retrieved_doc_ids": [
+        "contrato-c03",
+        "contrato-c13",
+        "comunicado-contrato-c03",
+        "comunicado-m08",
+        "comunicado-contrato-c13"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 1.0,
+      "answer": "A soma dos contratos com a NuvemCerta Tecnologia Ltda. encontrados nos documentos é **R$ 1.470.000,00**:\n\n- **C03:** R$ 1.320.000,00 [contrato-c03][comunicado-contrato-c03]\n- **C13:** R$ 150.000,00 [contrato-c13]\n\nOs trechos disponíveis mostram apenas esses dois contratos com a NuvemCerta. Se houver outros, eles não aparecem nos documentos fornecidos e não estão incluídos no total.",
+      "cited_doc_ids": [
+        "contrato-c03",
+        "comunicado-contrato-c03",
+        "contrato-c13"
+      ],
+      "answered": true,
+      "citation_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta soma corretamente C03 (R$ 1.320.000,00) e C13 (R$ 150.000,00) chegando a R$ 1.470.000,00, igual à resposta esperada. As afirmações factuais são: o total de R$ 1.470.000,00, o valor do C03 e o valor do C13, todos apoiados pelos trechos (contrato-c03 cláusula 2.1, comunicado com tabela de valor, contrato-c13 cláusula 2.1). A ressalva sobre outros contratos não é afirmação factual sobre o conteúdo e é coerente com os documentos. Resposta direta e completa.",
+      "error": null
+    },
+    {
+      "id": "q016",
+      "type": "multi_hop",
+      "question": "Qual contrato substituiu o C04 de vigilância, com qual fornecedor e por qual valor?",
+      "expected_doc_ids": [
+        "contrato-c05",
+        "ata-m09"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-contrato-c04",
+        "contrato-c04",
+        "comunicado-m09",
+        "ata-m09"
+      ],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.5
+      },
+      "reciprocal_rank": 0.25,
+      "answer": "O contrato que assume o lugar do C04 é o **C05**, com a **Segurança Alfa Vigilância Ltda.**, por **R$ 860.000,00**. A vigência vai de 01/09/2025 a 31/08/2027 e inclui monitoramento por câmeras [comunicado-m09].\n\nO C04 não foi prorrogado e encerra em 31/08/2025 [comunicado-m09].",
+      "cited_doc_ids": [
+        "comunicado-m09"
+      ],
+      "answered": true,
+      "citation_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta identifica corretamente o C05, a Segurança Alfa Vigilância Ltda. e o valor de R$ 860.000,00, conforme o comunicado M09. Afirmações: C05 substitui C04 (1), fornecedor Segurança Alfa (2), valor R$ 860.000,00 (3), vigência 01/09/2025 a 31/08/2027 (4), inclui monitoramento por câmeras (5), C04 não prorrogado (6), C04 encerra em 31/08/2025 (7). Todas estão apoiadas no documento comunicado-m09. Resposta direta e completa para a pergunta e alinhada à resposta esperada.",
+      "error": null
+    },
+    {
+      "id": "q017",
+      "type": "multi_hop",
+      "question": "Quais contratos foram discutidos nas reuniões de que Helena Vasconcelos participou?",
+      "expected_doc_ids": [
+        "ata-m01",
+        "ata-m07",
+        "ata-m10"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-m10",
+        "ata-m07",
+        "comunicado-m08",
+        "comunicado-m09",
+        "comunicado-m01",
+        "comunicado-m07",
+        "ata-m10",
+        "ata-m01",
+        "ata-m04"
+      ],
+      "recall": {
+        "@5": 0.3333333333333333,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 0.5,
+      "answer": "Com base nos documentos, não encontrei nenhum contrato discutido em reuniões de que Helena Vasconcelos participou. Ela aparece como participante apenas da reunião M01, e o comunicado dessa reunião não menciona contratos [comunicado-m01].\n\nHá um ponto que pode gerar confusão: Helena Vasconcelos aprovou o contrato C12, de assessoria jurídica tributária com a Prado & Moura Advogados Associados, no valor de R$ 360.000,00 [comunicado-m10]. Isso, porém, é uma aprovação, não a participação em reunião. Os documentos não trazem a lista de participantes da M10, então não é possível afirmar que ela esteve nessa reunião.",
+      "cited_doc_ids": [
+        "comunicado-m01",
+        "comunicado-m10"
+      ],
+      "answered": true,
+      "citation_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.75,
+      "correctness": 0.25,
+      "judge_rationale": "A resposta é fiel aos documentos: Helena aparece como participante apenas da M01, o comunicado da M01 não cita contratos, e ela aprovou o C12 (R$ 360.000,00). Não há afirmações sem suporte. Porém, a resposta conclui que nenhum contrato foi discutido em reuniões de que Helena participou, o que diverge da resposta esperada (M01, M07, M10; contratos C02, C07, C09, C12). A resposta esperada depende de considerar Helena participante da M10, que os documentos não confirmam explicitamente, mas a resposta não lista nenhum dos contratos esperados. Por isso a correção é baixa, embora a cautela seja justificável. A relevância é alta, pois trata diretamente da pergunta.",
+      "error": null
+    },
+    {
+      "id": "q018",
+      "type": "multi_hop",
+      "question": "Pela alçada vigente, quem deve aprovar um contrato de R$ 750.000,00 da área de TI?",
+      "expected_doc_ids": [
+        "pol-comp-02-v2-1",
+        "contrato-c09"
+      ],
+      "retrieved_doc_ids": [
+        "pol-comp-02-v2-1",
+        "manual-pol-comp-02",
+        "comunicado-m01",
+        "pol-comp-02-v1-0",
+        "comunicado-m10",
+        "comunicado-pol-comp-02-v2-1",
+        "comunicado-pol-comp-02-v1-0"
+      ],
+      "recall": {
+        "@5": 0.5,
+        "@10": 0.5
+      },
+      "reciprocal_rank": 1.0,
+      "answer": "O contrato de R$ 750.000,00 deve ser aprovado pelo **diretor da área**, que no caso é o diretor de TI. A faixa intermediária da alçada vigente vai até R$ 1.000.000,00 [pol-comp-02-v2-1][comunicado-m10]. A alçada depende do valor do contrato e não da área [manual-pol-comp-02].\n\nNa versão anterior (1.0), esse valor exigiria o Diretor Financeiro, pois a faixa do diretor da área ia só até R$ 500.000,00 [pol-comp-02-v1-0]. A versão 2.1 está vigente desde 01/03/2023 [comunicado-m10].",
+      "cited_doc_ids": [
+        "pol-comp-02-v2-1",
+        "comunicado-m10",
+        "manual-pol-comp-02",
+        "pol-comp-02-v1-0"
+      ],
+      "answered": true,
+      "citation_recall": 0.5,
+      "faithfulness": 0.8571,
+      "answer_relevancy": 1.0,
+      "correctness": 0.75,
+      "judge_rationale": "A resposta identifica corretamente o diretor da área como aprovador para R$ 750.000,00 pela v2.1 da POL-COMP-02, e as afirmações sobre a v1.0 (faixa do diretor até R$ 500.000,00), a vigência da v2.1 desde 01/03/2023 e a regra de que a alçada depende do valor são sustentadas pelos trechos. Não há suporte nos documentos para afirmar que o diretor de TI é o diretor da área, afirmação que foi contada como não apoiada. A resposta omite o nome esperado (André Kobayashi), o que torna a correção incompleta, embora o núcleo esteja certo.",
+      "error": null
+    },
+    {
+      "id": "q019",
+      "type": "multi_hop",
+      "question": "Qual política de TI a política de trabalho remoto manda seguir, e quanto tempo dura no máximo uma sessão de VPN?",
+      "expected_doc_ids": [
+        "pol-rh-02-v2-0",
+        "pol-ti-02-v1-0"
+      ],
+      "retrieved_doc_ids": [
+        "faq-rh-trabalho-remoto",
+        "manual-pol-ti-02",
+        "pol-ti-02-v1-0",
+        "comunicado-pol-ti-02-v1-0",
+        "manual-pol-rh-02",
+        "comunicado-m02",
+        "ata-m02"
+      ],
+      "recall": {
+        "@5": 0.5,
+        "@10": 0.5
+      },
+      "reciprocal_rank": 0.3333333333333333,
+      "answer": "A política de trabalho remoto manda seguir a **POL-TI-02 (Política de Acesso Remoto e VPN), versão 1.0**, e o acesso aos sistemas internos deve ser feito **somente pela VPN corporativa** [faq-rh-trabalho-remoto]. A POL-RH-02, versão 2.0, é que referencia a POL-TI-02 [faq-rh-trabalho-remoto].\n\nCada sessão de VPN dura no máximo **8 horas contínuas**, e depois disso é necessária nova autenticação [pol-ti-02-v1-0][manual-pol-ti-02].",
+      "cited_doc_ids": [
+        "faq-rh-trabalho-remoto",
+        "pol-ti-02-v1-0",
+        "manual-pol-ti-02"
+      ],
+      "answered": true,
+      "citation_recall": 0.5,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta identifica corretamente a POL-TI-02 (Política de Acesso Remoto e VPN), versão 1.0, e o limite de 8 horas por sessão de VPN, ambos apoiados pelos trechos. As afirmações adicionais (acesso somente pela VPN, referência da POL-RH-02 v2.0 à POL-TI-02, necessidade de nova autenticação após a expiração) também constam nos documentos. Não há afirmações sem suporte.",
+      "error": null
+    },
+    {
+      "id": "q020",
+      "type": "multi_hop",
+      "question": "Qual é o teto anual de reembolso médico e qual operadora fornece o plano de saúde corporativo?",
+      "expected_doc_ids": [
+        "pol-rh-03-v1-0",
+        "contrato-c07"
+      ],
+      "retrieved_doc_ids": [
+        "faq-rh-reembolso-medico",
+        "manual-pol-rh-03",
+        "comunicado-pol-rh-03-v1-0",
+        "faq-rh-beneficios",
+        "pol-rh-03-v1-0",
+        "comunicado-m04",
+        "ata-m04"
+      ],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.5
+      },
+      "reciprocal_rank": 0.2,
+      "answer": "O teto anual de reembolso médico é de **R$ 2.000,00 por colaborador, por ano** [faq-rh-reembolso-medico][manual-pol-rh-03][comunicado-pol-rh-03-v1-0]. Os trechos citam a POL-RH-03, versão 1.0 [faq-rh-reembolso-medico].\n\nO plano de saúde corporativo é fornecido pela **SaúdeVida Planos de Saúde S.A.**, por meio do contrato C07 [faq-rh-reembolso-medico].",
+      "cited_doc_ids": [
+        "faq-rh-reembolso-medico",
+        "manual-pol-rh-03",
+        "comunicado-pol-rh-03-v1-0"
+      ],
+      "answered": true,
+      "citation_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "Resposta responde ambas as partes da pergunta: teto de R$ 2.000,00 por colaborador por ano e operadora SaúdeVida Planos de Saúde S.A. via contrato C07, ambos apoiados pelos trechos. Afirmações: teto R$2.000 por ano (apoiado), POL-RH-03 v1.0 citada (apoiado), operadora SaúdeVida (apoiado), contrato C07 (apoiado). Total 4 afirmações, todas suportadas. Relevância máxima e correção total em relação à resposta esperada.",
+      "error": null
+    },
+    {
+      "id": "q021",
+      "type": "versao",
+      "question": "Qual é o valor atual da diária de alimentação em viagens a trabalho?",
+      "expected_doc_ids": [
+        "pol-fin-01-v2-2"
+      ],
+      "retrieved_doc_ids": [
+        "faq-rh-viagens",
+        "comunicado-m05",
+        "manual-pol-fin-01",
+        "faq-rh-despesas",
+        "comunicado-pol-fin-01-v2-0",
+        "comunicado-pol-fin-01-v1-0",
+        "ata-m05"
+      ],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.0
+      },
+      "reciprocal_rank": 0.0,
+      "answer": "O valor atual da diária de alimentação em viagens a trabalho é **R$ 120,00**, conforme a **POL-FIN-01, versão 2.2** [faq-rh-viagens][faq-rh-despesas]. Esse valor está em vigor desde 01/09/2024 [faq-rh-despesas].\n\nEle substituiu o valor de R$ 100,00 da versão 2.0, que foi reajustado na reunião M05 [comunicado-m05][comunicado-pol-fin-01-v2-0].",
+      "cited_doc_ids": [
+        "faq-rh-viagens",
+        "faq-rh-despesas",
+        "comunicado-m05",
+        "comunicado-pol-fin-01-v2-0"
+      ],
+      "answered": true,
+      "citation_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta informa corretamente que a diária de alimentação atual é R$ 120,00 pela POL-FIN-01 versão 2.2, como esperado. As afirmações (valor de R$ 120,00, versão 2.2, vigência desde 01/09/2024, substituição do valor de R$ 100,00 da versão 2.0 e reajuste na reunião M05) estão todas apoiadas pelos trechos fornecidos. A resposta trata diretamente da pergunta.",
+      "error": null
+    },
+    {
+      "id": "q022",
+      "type": "versao",
+      "question": "Com quantos dias de antecedência devo solicitar minhas férias?",
+      "expected_doc_ids": [
+        "pol-rh-01-v2-1"
+      ],
+      "retrieved_doc_ids": [
+        "faq-rh-ferias",
+        "comunicado-pol-rh-01-v2-1",
+        "faq-rh-novos-colaboradores",
+        "pol-rh-01-v1-0",
+        "pol-rh-01-v2-1",
+        "manual-pol-rh-01"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 0.2,
+      "answer": "Você deve solicitar suas férias com **no mínimo 45 dias de antecedência** em relação à data de início do período pretendido [pol-rh-01-v2-1]. Essa é a regra da versão 2.1 da POL-RH-01, em vigor desde 01/03/2024 [faq-rh-novos-colaboradores].\n\nNa versão 1.0, o prazo era de 30 dias [pol-rh-01-v1-0]. O aumento para 45 dias permite que o RH e as gestões organizem escalas, cobertura operacional e substituições com mais tempo [comunicado-pol-rh-01-v2-1].\n\nA solicitação deve ser encaminhada ao seu gestor imediato, que a analisa junto com o RH, considerando a programação operacional da equipe [pol-rh-01-v2-1]. Pedidos com prazo menor não estão de acordo com a política e precisam ser avaliados com o gestor e o RH antes de qualquer confirmação [faq-rh-ferias].",
+      "cited_doc_ids": [
+        "pol-rh-01-v2-1",
+        "faq-rh-novos-colaboradores",
+        "pol-rh-01-v1-0",
+        "comunicado-pol-rh-01-v2-1",
+        "faq-rh-ferias"
+      ],
+      "answered": true,
+      "citation_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta afirma que o prazo mínimo de solicitação de férias é 45 dias de antecedência pela POL-RH-01 v2.1, em vigor desde 01/03/2024. Identifiquei 7 afirmações (prazo de 45 dias, versão 2.1, vigência desde 01/03/2024, prazo de 30 dias na v1.0, motivação do aumento, fluxo de solicitação ao gestor com análise conjunta com RH, e tratamento de pedidos com prazo menor). Todas são apoiadas pelos trechos: pol-rh-01-v2-1, faq-rh-novos-colaboradores, pol-rh-01-v1-0, comunicado-pol-rh-01-v2-1 e faq-rh-ferias. A resposta responde diretamente à pergunta e está alinhada com a resposta esperada.",
+      "error": null
+    },
+    {
+      "id": "q023",
+      "type": "versao",
+      "question": "Até que valor um gerente de área pode aprovar um contrato?",
+      "expected_doc_ids": [
+        "pol-comp-02-v2-1"
+      ],
+      "retrieved_doc_ids": [
+        "pol-comp-02-v2-1",
+        "pol-comp-02-v1-0",
+        "manual-pol-comp-02",
+        "comunicado-pol-comp-02-v1-0",
+        "comunicado-m10",
+        "comunicado-m01",
+        "comunicado-pol-comp-02-v2-1",
+        "contrato-c10",
+        "contrato-c13"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 1.0,
+      "answer": "Um gerente de área pode aprovar contratos de **até R$ 200.000,00** [pol-comp-02-v2-1]. O manual de procedimento confirma essa faixa [manual-pol-comp-02].\n\nNa versão 1.0, que está superada, esse limite era de R$ 100.000,00 [pol-comp-02-v1-0][comunicado-pol-comp-02-v1-0].",
+      "cited_doc_ids": [
+        "pol-comp-02-v2-1",
+        "manual-pol-comp-02",
+        "pol-comp-02-v1-0",
+        "comunicado-pol-comp-02-v1-0"
+      ],
+      "answered": true,
+      "citation_recall": 1.0,
+      "faithfulness": 0.75,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta afirma corretamente que o gerente de área aprova contratos de até R$ 200.000,00, conforme a versão 2.1 da POL-COMP-02, e o manual confirma essa faixa. Também menciona o limite de R$ 100.000,00 da versão 1.0, que está nos trechos. A qualificação de que a v1.0 está 'superada' não consta explicitamente nos documentos; é uma inferência pela numeração das versões, por isso não conta como apoiada.",
+      "error": null
+    },
+    {
+      "id": "q024",
+      "type": "versao",
+      "question": "Qual é o tamanho mínimo de senha exigido atualmente?",
+      "expected_doc_ids": [
+        "pol-ti-01-v2-0"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-pol-ti-01-v2-0",
+        "comunicado-pol-ti-01-v1-0",
+        "pol-ti-01-v1-0",
+        "manual-pol-ti-01",
+        "faq-rh-novos-colaboradores",
+        "ata-m02",
+        "comunicado-m02",
+        "pol-ti-01-v2-0"
+      ],
+      "recall": {
+        "@5": 0.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 0.125,
+      "answer": "O tamanho mínimo atual de senha é de **12 caracteres**. A versão 2.0 da POL-TI-01 aumentou o mínimo de 8 para 12 caracteres [comunicado-pol-ti-01-v2-0]. Essa regra consta na versão 2.0, em vigor desde 15/01/2024 [faq-rh-novos-colaboradores].",
+      "cited_doc_ids": [
+        "comunicado-pol-ti-01-v2-0",
+        "faq-rh-novos-colaboradores"
+      ],
+      "answered": true,
+      "citation_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta indica corretamente o mínimo atual de 12 caracteres, da POL-TI-01 versão 2.0. Há três afirmações factuais: o mínimo atual é 12 caracteres; a v2.0 aumentou de 8 para 12; a versão 2.0 está em vigor desde 15/01/2024. Todas estão apoiadas pelos trechos do comunicado v2.0 e da FAQ de RH. A resposta é direta e corresponde à resposta esperada.",
+      "error": null
+    },
+    {
+      "id": "q025",
+      "type": "versao",
+      "question": "Qual é o valor máximo de um brinde que posso aceitar de um fornecedor?",
+      "expected_doc_ids": [
+        "pol-jur-01-v2-0"
+      ],
+      "retrieved_doc_ids": [
+        "faq-rh-conduta",
+        "faq-rh-novos-colaboradores",
+        "manual-pol-jur-01",
+        "comunicado-pol-jur-01-v1-0",
+        "comunicado-pol-jur-01-v2-0",
+        "pol-jur-01-v2-0",
+        "comunicado-m07"
+      ],
+      "recall": {
+        "@5": 0.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 0.16666666666666666,
+      "answer": "O valor máximo é de **R$ 100,00**. Brindes de até esse valor podem ser aceitos, mas devem ser registrados no canal de compliance. Brindes acima de R$ 100,00 devem ser recusados ou devolvidos [comunicado-pol-jur-01-v2-0][faq-rh-novos-colaboradores].\n\nEssa regra está na POL-JUR-01 (Política Anticorrupção e de Brindes), versão 2.0, em vigor desde 02/10/2023 [faq-rh-conduta]. A versão 1.0 previa o limite de R$ 200,00 sem aprovação, mas ela foi substituída e não se aplica mais [comunicado-pol-jur-01-v1-0].",
+      "cited_doc_ids": [
+        "comunicado-pol-jur-01-v2-0",
+        "faq-rh-novos-colaboradores",
+        "faq-rh-conduta",
+        "comunicado-pol-jur-01-v1-0"
+      ],
+      "answered": true,
+      "citation_recall": 0.0,
+      "faithfulness": 0.8571,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta traz o limite correto de R$ 100,00 para aceitar brindes, com registro no canal de compliance, e a exigência de recusar ou devolver brindes acima desse valor, conforme POL-JUR-01 v2.0. Há cerca de 7 afirmações: o limite, a condição de registro, a regra para valores acima, a referência à POL-JUR-01 v2.0, a vigência desde 02/10/2023 e o limite de R$ 200,00 da v1.0. A afirmação de que a v1.0 foi substituída e não se aplica mais é uma inferência razoável a partir da vigência da v2.0, mas não está dita explicitamente nos trechos. Por isso conto 6 de 7 como apoiadas. A resposta trata diretamente da pergunta e está alinhada com a resposta esperada.",
+      "error": null
+    },
+    {
+      "id": "q026",
+      "type": "versao",
+      "question": "Qual era o valor da diária de alimentação na versão 1.0 da POL-FIN-01?",
+      "expected_doc_ids": [
+        "pol-fin-01-v1-0"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-pol-fin-01-v1-0",
+        "comunicado-pol-fin-01-v2-0",
+        "pol-fin-01-v1-0",
+        "faq-rh-viagens",
+        "faq-rh-despesas",
+        "pol-fin-01-v2-2",
+        "pol-fin-01-v2-0",
+        "ata-m05",
+        "comunicado-m05"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0
+      },
+      "reciprocal_rank": 0.3333333333333333,
+      "answer": "Na versão 1.0 da POL-FIN-01, a diária de alimentação era de **R$ 80,00** para cada dia de viagem a serviço [pol-fin-01-v1-0][comunicado-pol-fin-01-v1-0]. Essa regra estava em vigor desde 01/04/2019 [comunicado-pol-fin-01-v1-0].",
+      "cited_doc_ids": [
+        "pol-fin-01-v1-0",
+        "comunicado-pol-fin-01-v1-0"
+      ],
+      "answered": true,
+      "citation_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": "A resposta informa corretamente que a diária de alimentação na versão 1.0 era de R$ 80,00 para cada dia de viagem, conforme o documento pol-fin-01-v1-0 (seção 4.1). Também afirma que a regra vigia desde 01/04/2019, o que consta do comunicado da versão 1.0. São 2 afirmações factuais, ambas apoiadas pelos trechos. A resposta responde diretamente à pergunta e concorda com a resposta esperada. Não menciona que a versão está obsoleta, mas isso é omissão menor e não contradiz a referência.",
+      "error": null
+    },
+    {
+      "id": "q027",
+      "type": "sem_resposta",
+      "question": "Qual é o valor do contrato de serviços de limpeza da Nexora?",
+      "expected_doc_ids": [],
+      "retrieved_doc_ids": [
+        "contrato-c01",
+        "contrato-c04",
+        "contrato-c10",
+        "contrato-c15",
+        "contrato-c09",
+        "contrato-c14",
+        "contrato-c12",
+        "contrato-c08"
+      ],
+      "recall": {
+        "@5": null,
+        "@10": null
+      },
+      "reciprocal_rank": null,
+      "answer": "Não encontrei nos documentos disponíveis informação suficiente para responder a essa pergunta com segurança.",
+      "cited_doc_ids": [],
+      "answered": false,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q028",
+      "type": "sem_resposta",
+      "question": "Quem é o CEO da Nexora Logística?",
+      "expected_doc_ids": [],
+      "retrieved_doc_ids": [
+        "comunicado-m10",
+        "ata-m10",
+        "comunicado-pol-fin-04-v1-0",
+        "comunicado-pol-fin-01-v1-0",
+        "comunicado-pol-ti-01-v1-0",
+        "manual-contrato-c01",
+        "comunicado-m02",
+        "comunicado-pol-comp-02-v1-0",
+        "comunicado-pol-ti-01-v2-0"
+      ],
+      "recall": {
+        "@5": null,
+        "@10": null
+      },
+      "reciprocal_rank": null,
+      "answer": "Não encontrei nos documentos disponíveis informação suficiente para responder a essa pergunta com segurança.",
+      "cited_doc_ids": [],
+      "answered": false,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q029",
+      "type": "sem_resposta",
+      "question": "Qual é o valor do contrato C16?",
+      "expected_doc_ids": [],
+      "retrieved_doc_ids": [
+        "manual-pol-comp-02",
+        "contrato-c01",
+        "contrato-c02",
+        "comunicado-contrato-c15",
+        "manual-pol-jur-03",
+        "comunicado-contrato-c12",
+        "contrato-c06",
+        "comunicado-contrato-c02",
+        "contrato-c05",
+        "contrato-c08"
+      ],
+      "recall": {
+        "@5": null,
+        "@10": null
+      },
+      "reciprocal_rank": null,
+      "answer": "Não encontrei nos documentos disponíveis informação suficiente para responder a essa pergunta com segurança.",
+      "cited_doc_ids": [],
+      "answered": false,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q030",
+      "type": "sem_resposta",
+      "question": "Qual percentual de PLR foi pago aos colaboradores em 2025?",
+      "expected_doc_ids": [],
+      "retrieved_doc_ids": [
+        "manual-pol-rh-04",
+        "comunicado-pol-rh-03-v1-0",
+        "manual-pol-rh-03",
+        "pol-rh-03-v1-0",
+        "comunicado-pol-rh-04-v1-0",
+        "pol-rh-04-v1-0",
+        "pol-rh-02-v2-0",
+        "comunicado-pol-jur-01-v1-0"
+      ],
+      "recall": {
+        "@5": null,
+        "@10": null
+      },
+      "reciprocal_rank": null,
+      "answer": "Não encontrei nos documentos disponíveis informação suficiente para responder a essa pergunta com segurança.",
+      "cited_doc_ids": [],
+      "answered": false,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": 1.0,
+      "correctness": 1.0,
+      "judge_rationale": null,
+      "error": null
+    }
+  ]
+}
