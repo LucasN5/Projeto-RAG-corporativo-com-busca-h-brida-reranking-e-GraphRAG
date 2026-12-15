@@ -106,7 +106,7 @@ class Settings(BaseSettings):
     models_cache_dir: Path = Path(".cache/models")
 
     # Retrieval and answer generation
-    retriever: str = "hybrid"  # see RETRIEVERS in src/retrieval/factory.py
+    retriever: str = "hybrid_rerank"  # see RETRIEVERS in src/retrieval/factory.py
     retrieval_k: int = 5
     retrieval_k_max: int = 20
     answer_model: str = "claude-haiku-5-5"
