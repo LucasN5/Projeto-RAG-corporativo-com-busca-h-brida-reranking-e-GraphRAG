@@ -37,6 +37,10 @@ def _default_model_prices() -> dict[str, ModelPrice]:
         ),
         "claude-sonnet-5-5": ModelPrice(input_per_mtok=2.00, output_per_mtok=10.00),
         "claude-opus-5-5": ModelPrice(input_per_mtok=4.00, output_per_mtok=20.00),
+        # Voyage AI embeddings (docs.voyageai.com/docs/pricing, 2026-12-15). The first
+        # 200M tokens are free, but the ledger records list price to stay conservative.
+        "voyage-4-lite": ModelPrice(input_per_mtok=0.02, output_per_mtok=0.0),
+        "voyage-4": ModelPrice(input_per_mtok=0.06, output_per_mtok=0.0),
     }
 
 
@@ -60,6 +64,37 @@ class Settings(BaseSettings):
     docs_max_tokens: int = 8000
     docs_min_words: int = 400
     docs_max_words: int = 1200
+
+    # Embeddings (Voyage AI)
+    embeddings_model: str = "voyage-4-lite"
+    embeddings_dim: int = 1024
+    embeddings_batch_size: int = 128
+    # Voyage limits without a payment method: 3 requests and 10K tokens per minute.
+    # Raise via EMBEDDINGS_REQUESTS_PER_MINUTE / EMBEDDINGS_TOKENS_PER_MINUTE after adding one.
+    embeddings_requests_per_minute: int = 3
+    embeddings_tokens_per_minute: int = 10_000
+    embeddings_max_tokens_per_request: int = 8_000
+    # The limit is per API key: another process (e.g. ingestion) may have used the window.
+    embeddings_rate_limit_retries: int = 2
+    embeddings_timeout_s: float = 60.0
+    embeddings_max_retries: int = 3
+
+    # Ingestion and chunking
+    chunk_max_chars: int = 1500
+    chunk_overlap_chars: int = 200
+
+    # Vector store (Qdrant)
+    qdrant_url: str = "http://localhost:6333"
+    qdrant_collection: str = "chunks"
+    dense_vector_name: str = "dense"
+
+    # Retrieval and answer generation
+    retrieval_k: int = 5
+    retrieval_k_max: int = 20
+    answer_model: str = "claude-haiku-5-5"
+    answer_effort: str = "medium"
+    answer_max_tokens: int = 4000
+    snippet_max_chars: int = 300
 
     # Cost control
     budget_total_usd: float = 5.0

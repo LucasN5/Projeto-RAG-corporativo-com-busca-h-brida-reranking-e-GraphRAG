@@ -12,11 +12,13 @@ from __future__ import annotations
 import json
 import math
 import uuid
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
 from anthropic import Anthropic
+from voyageai.client import Client as VoyageClient
 
 from src.config import ModelPrice, Settings, get_settings
 
@@ -44,6 +46,36 @@ class MessagesApi(Protocol):
 class ClientLike(Protocol):
     @property
     def messages(self) -> MessagesApi: ...
+
+
+class EmbeddingsResultLike(Protocol):
+    @property
+    def embeddings(self) -> Sequence[Sequence[float]] | Sequence[Sequence[int]]: ...
+
+    @property
+    def total_tokens(self) -> int: ...
+
+
+class EmbeddingsClientLike(Protocol):
+    def embed(
+        self,
+        texts: list[str],
+        model: str | None = ...,
+        input_type: str | None = ...,
+        truncation: bool = ...,
+        output_dtype: str | None = ...,
+        output_dimension: int | None = ...,
+    ) -> EmbeddingsResultLike: ...
+
+
+@dataclass
+class EmbeddingUsage:
+    """Embedding calls bill input tokens only; shaped like the LLM usage for the ledger."""
+
+    input_tokens: int
+    output_tokens: int = 0
+    cache_creation_input_tokens: int | None = None
+    cache_read_input_tokens: int | None = None
 
 
 def compute_cost(price: ModelPrice, usage: UsageLike) -> float:
@@ -165,6 +197,26 @@ class BudgetedMessages:
         return response
 
 
+class BudgetedEmbeddings:
+    """embed() that checks the budget before the call and records the cost after."""
+
+    def __init__(self, client: EmbeddingsClientLike, tracker: CostTracker) -> None:
+        self._client = client
+        self.tracker = tracker
+
+    def embed(
+        self, texts: list[str], *, model: str, input_type: str, output_dimension: int
+    ) -> list[list[float]]:
+        chars_per_token = self.tracker.settings.chars_per_token_estimate
+        input_tokens = sum(estimate_tokens(t, chars_per_token) for t in texts)
+        self.tracker.check(self.tracker.estimate_call_cost(model, input_tokens, 0))
+        result = self._client.embed(
+            texts, model=model, input_type=input_type, output_dimension=output_dimension
+        )
+        self.tracker.record(model, EmbeddingUsage(input_tokens=result.total_tokens))
+        return [[float(x) for x in vector] for vector in result.embeddings]
+
+
 def _prompt_text(kwargs: Mapping[str, Any]) -> str:
     parts = [kwargs.get("system"), kwargs.get("messages"), kwargs.get("tools")]
     return json.dumps([p for p in parts if p is not None], ensure_ascii=False, default=str)
@@ -176,3 +228,15 @@ def make_anthropic_client(settings: Settings | None = None) -> Anthropic:
     if s.rag_anthropic_api_key is None:
         raise MissingApiKeyError("RAG_ANTHROPIC_API_KEY is not set (Codespaces secret).")
     return Anthropic(api_key=s.rag_anthropic_api_key.get_secret_value())
+
+
+def make_voyage_client(settings: Settings | None = None) -> VoyageClient:
+    """Voyage AI client with the key passed explicitly (EMBEDDINGS_API_KEY)."""
+    s = settings or get_settings()
+    if s.embeddings_api_key is None:
+        raise MissingApiKeyError("EMBEDDINGS_API_KEY is not set (Codespaces secret).")
+    return VoyageClient(
+        api_key=s.embeddings_api_key.get_secret_value(),
+        max_retries=s.embeddings_max_retries,
+        timeout=s.embeddings_timeout_s,
+    )

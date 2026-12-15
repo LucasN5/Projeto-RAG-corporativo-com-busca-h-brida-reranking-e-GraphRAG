@@ -7,12 +7,14 @@ import pytest
 
 from src.config import Settings
 from src.costs import (
+    BudgetedEmbeddings,
     BudgetedMessages,
     BudgetExceededError,
     CostTracker,
     MissingApiKeyError,
     compute_cost,
     make_anthropic_client,
+    make_voyage_client,
 )
 
 MODEL = "claude-haiku-5-5"
@@ -161,3 +163,53 @@ def test_client_uses_project_key(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("RAG_ANTHROPIC_API_KEY", "sk-test-fake")
     client = make_anthropic_client(Settings())
     assert client.api_key == "sk-test-fake"
+
+
+@dataclass
+class FakeEmbeddingsResult:
+    embeddings: list[list[float]]
+    total_tokens: int
+
+
+@dataclass
+class FakeVoyage:
+    calls: list[dict[str, Any]] = field(default_factory=list)
+
+    def embed(
+        self,
+        texts: list[str],
+        model: str | None = None,
+        input_type: str | None = None,
+        truncation: bool = True,
+        output_dtype: str | None = None,
+        output_dimension: int | None = None,
+    ) -> FakeEmbeddingsResult:
+        self.calls.append({"texts": texts, "model": model, "input_type": input_type})
+        return FakeEmbeddingsResult([[1.0, 0.0] for _ in texts], total_tokens=1_000_000)
+
+
+def test_budgeted_embeddings_records_input_tokens_at_embedding_price(tmp_path: Path) -> None:
+    tracker = CostTracker("test", make_settings(tmp_path))
+    vectors = BudgetedEmbeddings(FakeVoyage(), tracker).embed(
+        ["a", "b"], model="voyage-4-lite", input_type="document", output_dimension=2
+    )
+    assert vectors == [[1.0, 0.0], [1.0, 0.0]]
+    entry = json.loads((tmp_path / "ledger.jsonl").read_text())
+    assert entry["model"] == "voyage-4-lite"
+    assert entry["input_tokens"] == 1_000_000
+    assert entry["cost_usd"] == pytest.approx(0.02)
+
+
+def test_budgeted_embeddings_stops_before_exceeding_budget(tmp_path: Path) -> None:
+    voyage = FakeVoyage()
+    tracker = CostTracker("test", make_settings(tmp_path, budget_per_run_usd=0.0))
+    with pytest.raises(BudgetExceededError):
+        BudgetedEmbeddings(voyage, tracker).embed(
+            ["texto"], model="voyage-4-lite", input_type="query", output_dimension=2
+        )
+    assert voyage.calls == []
+
+
+def test_voyage_client_requires_embeddings_key(tmp_path: Path) -> None:
+    with pytest.raises(MissingApiKeyError):
+        make_voyage_client(make_settings(tmp_path, embeddings_api_key=None))
