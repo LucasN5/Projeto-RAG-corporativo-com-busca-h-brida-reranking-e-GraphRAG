@@ -42,9 +42,10 @@ flowchart LR
     subgraph Pergunta
         P[Pergunta] --> DS[Busca densa]
         P --> SP[Busca BM25]
-        DS --> F[Fusão RRF]
+        DS --> F[Fusão RRF<br/>top-20]
         SP --> F
-        F --> G[Claude Haiku 5.5<br/>resposta com citações]
+        F --> R[Reranker<br/>cross-encoder local]
+        R --> G[Claude Haiku 5.5<br/>resposta com citações<br/>top-5]
         G --> V[Valida citações]
     end
     Q --> DS
@@ -57,6 +58,10 @@ flowchart LR
   alterados.
 - **Busca híbrida:** a busca densa entende sinônimos e paráfrases; o BM25 acerta identificadores
   como "C04" e "POL-TI-01". As duas listas são combinadas por *Reciprocal Rank Fusion*.
+- **Reranking:** um cross-encoder (`BAAI/bge-reranker-base`, rodando localmente em ONNX) lê
+  a pergunta junto com cada um dos 20 melhores candidatos e reordena. É mais lento que a busca,
+  porém mais preciso: coloca a fonte oficial no topo. O score dele também vira o `confidence`
+  da resposta.
 - **Geração:** o Claude responde só com base nos trechos recuperados e cita cada afirmação no
   formato `[doc_id]`. Citações de documentos que não foram recuperados são removidas; uma
   resposta sem nenhuma citação válida não é devolvida.
@@ -69,16 +74,22 @@ Avaliação sobre 30 perguntas (`evals/golden.jsonl`) de cinco tipos: simples, s
 de políticas, multi-hop (exigem juntar documentos) e sem resposta. As métricas de busca são por
 documento; as de geração usam o Claude Haiku 5.5 como juiz (*LLM-as-judge*).
 
-| Métrica | Busca densa | **Busca híbrida (atual)** |
-|---|---|---|
-| recall@5 | 0,609 | **0,647** |
-| recall@10 | 0,801 | **0,821** |
-| recall@20 | 0,936 | **0,981** |
-| MRR | 0,462 | 0,448 |
-| faithfulness | 0,988 | 0,977 |
-| answer relevancy | 0,975 | 0,983 |
-| correctness | 0,933 | **0,950** |
-| recusou perguntas sem resposta | 4/4 | 4/4 |
+| Métrica | Densa | Híbrida | **Híbrida + rerank (atual)** |
+|---|---|---|---|
+| recall@5 | 0,609 | 0,647 | 0,641 |
+| recall@10 | 0,801 | 0,821 | **0,878** |
+| MRR | 0,462 | 0,448 | **0,555** |
+| citation recall | 0,590 | 0,551 | **0,641** |
+| faithfulness | 0,988 | 0,977 | 0,980 |
+| answer relevancy | 0,975 | 0,983 | 0,967 |
+| correctness | 0,933 | 0,950 | 0,933 |
+| recusou perguntas sem resposta | 4/4 | 4/4 | 4/4 |
+| busca por pergunta (2 cores) | < 1 s | < 1 s | ~10 s |
+
+O reranking pôs o documento certo mais vezes no topo (MRR +24%) e fez as respostas citarem mais
+as fontes oficiais (citation recall). O ganho maior foi nas perguntas sobre versões de
+políticas. As métricas de geração variam dentro do ruído do juiz: com 30 perguntas, cada uma
+vale ~0,03. O custo é latência, porque o cross-encoder roda em CPU.
 
 Os resultados completos de cada execução, pergunta a pergunta, estão em `evals/results/`.
 
@@ -90,14 +101,14 @@ Os resultados completos de cada execução, pergunta a pergunta, estão em `eval
 | 1 | Ingestão, busca densa e `POST /ask` | ✅ |
 | 2 | Evals e baseline | ✅ |
 | 3 | BM25 e fusão RRF (busca híbrida) | ✅ |
-| 4 | Reranking com cross-encoder (`BAAI/bge-reranker-base`, top-50 → top-5) | ⏳ próxima |
-| 5 | GraphRAG: entidades e relações em Neo4j | — |
+| 4 | Reranking com cross-encoder (`BAAI/bge-reranker-base`, top-20 → top-5) | ✅ |
+| 5 | GraphRAG: entidades e relações em Neo4j | ⏳ próxima |
 | 6 | CI no GitHub Actions com limiar mínimo nas evals | — |
 
 ## Stack
 
 Python 3.12 · [uv](https://docs.astral.sh/uv/) · FastAPI + Pydantic v2 · Qdrant · Voyage AI
-(`voyage-4-lite`) · Claude (Anthropic API) · pytest · ruff · mypy · Docker Compose
+(`voyage-4-lite`) · Claude (Anthropic API) · fastembed/ONNX (reranker local) · pytest · ruff · mypy · Docker Compose
 
 ## Como testar
 
@@ -123,7 +134,7 @@ ingestão, na API e nas evals.
 
 ```bash
 uv sync          # instala as dependências
-uv run pytest    # 122 testes, sem chamadas pagas
+uv run pytest    # 131 testes, sem chamadas pagas
 ```
 
 ### 3. Subir o Qdrant e ingerir os documentos
@@ -148,6 +159,9 @@ US$ 0,01 e fica dentro da cota gratuita da Voyage.
 uv run uvicorn src.api.main:app --port 8001
 ```
 
+Na primeira execução, o modelo do reranker (~1 GB) é baixado para `.cache/models/`, o que leva
+cerca de 1 minuto. Cada pergunta leva ~10 s de busca num codespace de 2 cores, mais a geração.
+
 - Documentação interativa (Swagger): <http://localhost:8001/docs>, para testar pelo navegador.
 - Ou via terminal, como no [exemplo](#exemplo) acima.
 
@@ -162,7 +176,7 @@ Contrato do endpoint `POST /ask`:
 
 | Entrada | Saída |
 |---|---|
-| `question: str`<br>`k: int = 5` (trechos usados na resposta, de 1 a 20) | `answer: str` (com citações `[doc_id]`)<br>`citations: [{doc_id, snippet}]`<br>`confidence: float` (0 a 1, provisório até a fase 4) |
+| `question: str`<br>`k: int = 5` (trechos usados na resposta, de 1 a 20) | `answer: str` (com citações `[doc_id]`)<br>`citations: [{doc_id, snippet}]`<br>`confidence: float` (0 a 1, relevância média dos trechos citados segundo o reranker) |
 
 Erros: `422` para entrada inválida, `429` quando o orçamento estoura, `503` quando o limite de
 requisições da Voyage se esgota (tente de novo em um minuto).
@@ -170,9 +184,10 @@ requisições da Voyage se esgota (tente de novo em um minuto).
 ### 5. Rodar as evals (opcional)
 
 ```bash
-uv run python -m evals.run                      # busca + geração + juiz: ~US$ 0,02
+uv run python -m evals.run                      # busca + geração + juiz: ~US$ 0,02, ~7 min
 uv run python -m evals.run --no-generation      # só métricas de busca: custo quase zero
-uv run python -m evals.run --retriever dense    # compara variantes: dense | sparse | hybrid
+uv run python -m evals.run --retriever hybrid   # compara variantes: dense | sparse | hybrid |
+                                                #   dense_rerank | hybrid_rerank
 ```
 
 Cada execução grava um JSON em `evals/results/` e imprime o custo da execução e o acumulado.
@@ -187,15 +202,15 @@ Os limites ficam em `src/config.py` e podem ser trocados por variável de ambien
 | Teto por execução de script | US$ 0,50 | `BUDGET_PER_RUN_USD` |
 
 Antes de cada chamada, o custo estimado é comparado com os dois tetos. Se algum for ultrapassado,
-a execução para com `BudgetExceededError` sem fazer a chamada. Todo o projeto até a fase 3
-custou cerca de US$ 0,23.
+a execução para com `BudgetExceededError` sem fazer a chamada. Todo o projeto até a fase 4
+custou cerca de US$ 0,30. O reranker roda localmente e não tem custo de API.
 
 ## Estrutura
 
 ```
 src/
   ingest/       leitura de markdown e PDF, chunking e indexação (densa + BM25)
-  retrieval/    dense.py, sparse.py, bm25.py, fusion.py (RRF), factory.py
+  retrieval/    dense.py, sparse.py, bm25.py, fusion.py (RRF), rerank.py, factory.py
   generation/   prompt, chamada ao Claude e validação de citações
   api/          FastAPI: POST /ask
   embeddings.py Voyage AI com controle de ritmo
