@@ -26,6 +26,8 @@ uv run ruff check . && uv run ruff format .
 uv run mypy src
 uv run python -m evals.run               # roda evals e grava em evals/results/
 uv run python -m evals.graph_quality     # qualidade do grafo extraído vs. world.json
+uv run python -m evals.gate               # gate da CI: busca vs. eval_gate_min (sem custo)
+uv run python -m scripts.export_embedding_cache  # atualiza o cache de embeddings a partir do Qdrant
 ```
 
 ## Estrutura

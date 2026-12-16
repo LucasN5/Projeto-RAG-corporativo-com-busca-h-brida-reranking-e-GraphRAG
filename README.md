@@ -1,5 +1,7 @@
 # RAG corporativo com busca híbrida, reranking e GraphRAG
 
+[![CI](https://github.com/LucasN5/Projeto-RAG-corporativo-com-busca-h-brida-reranking-e-GraphRAG/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasN5/Projeto-RAG-corporativo-com-busca-h-brida-reranking-e-GraphRAG/actions/workflows/ci.yml)
+
 Assistente que responde perguntas sobre documentos internos de uma empresa, **sempre citando as
 fontes**. Se não encontra a resposta nos documentos, ele diz que não encontrou em vez de inventar.
 
@@ -133,7 +135,7 @@ Os resultados completos de cada execução, pergunta a pergunta, estão em `eval
 | 3 | BM25 e fusão RRF (busca híbrida) | ✅ |
 | 4 | Reranking com cross-encoder (`BAAI/bge-reranker-base`, top-20 → top-5) | ✅ |
 | 5 | GraphRAG: entidades e relações em Neo4j (variante opcional) | ✅ |
-| 6 | CI no GitHub Actions com limiar mínimo nas evals | ⏳ próxima |
+| 6 | CI no GitHub Actions com limiar mínimo nas evals | ✅ |
 
 ## Stack
 
@@ -157,14 +159,22 @@ Python 3.12 · [uv](https://docs.astral.sh/uv/) · FastAPI + Pydantic v2 · Qdra
 > ⚠️ Use o nome `RAG_ANTHROPIC_API_KEY`, **não** `ANTHROPIC_API_KEY`. O Claude Code lê
 > `ANTHROPIC_API_KEY` automaticamente e passaria a cobrar o uso dele nessa chave.
 
-**Os testes automatizados não precisam de nenhuma chave** (passo 2). As chaves só são usadas na
-ingestão, na API e nas evals.
+**Sem nenhuma chave, dá para rodar** os testes, a ingestão e as evals de busca: os embeddings
+dos documentos e das perguntas de avaliação estão em cache no repositório
+(`data/embeddings/cache.npz`). As chaves só são necessárias para perguntar à API (a pergunta
+nova precisa de embedding e de resposta) e para as evals de geração.
+
+| Comando | Chaves necessárias |
+|---|---|
+| testes, ingestão, `evals.run --no-generation`, `evals.gate` | nenhuma |
+| `evals.run` completo (geração + juiz) | `RAG_ANTHROPIC_API_KEY` |
+| API `/ask` | as duas |
 
 ### 2. Instalar e rodar os testes
 
 ```bash
 uv sync          # instala as dependências
-uv run pytest    # 167 testes, sem chamadas pagas
+uv run pytest    # 174 testes, sem chamadas pagas
 ```
 
 ### 3. Subir o Qdrant e ingerir os documentos
@@ -174,12 +184,13 @@ docker compose up -d
 uv run python -m src.ingest data/raw
 ```
 
-Os 150 documentos (já incluídos em `data/raw/`) viram cerca de 1.200 trechos. Custa menos de
-US$ 0,01 e fica dentro da cota gratuita da Voyage.
+Os 150 documentos (já incluídos em `data/raw/`) viram cerca de 1.200 trechos. Com o cache de
+embeddings, a ingestão leva **segundos e não chama a API**. A Voyage só é chamada para trechos
+novos ou alterados, e o vetor novo entra no cache.
 
-> **Sem cartão cadastrado na Voyage**, a conta fica limitada a 3 requisições e 10 mil tokens por
-> minuto e a ingestão leva **cerca de 20 minutos**. O código respeita esse ritmo sozinho. Se ela
-> for interrompida, basta rodar o mesmo comando de novo: ela continua de onde parou. Com cartão
+> **Sem cache e sem cartão cadastrado na Voyage**, a conta fica limitada a 3 requisições e 10 mil
+> tokens por minuto, e embeddar o corpus inteiro leva cerca de 20 minutos (menos de US$ 0,01).
+> O código respeita esse ritmo sozinho e, se for interrompido, continua de onde parou. Com cartão
 > cadastrado, aumente os limites com `EMBEDDINGS_REQUESTS_PER_MINUTE` e
 > `EMBEDDINGS_TOKENS_PER_MINUTE`.
 
@@ -228,13 +239,29 @@ requisições da Voyage se esgota (tente de novo em um minuto).
 
 ```bash
 uv run python -m evals.run                      # busca + geração + juiz: ~US$ 0,02, ~7 min
-uv run python -m evals.run --no-generation      # só métricas de busca: custo quase zero
+uv run python -m evals.run --no-generation      # só métricas de busca: sem custo, sem chave
+uv run python -m evals.gate                     # o gate da CI: busca vs. limiares mínimos
 uv run python -m evals.run --retriever hybrid   # compara variantes: dense | sparse | hybrid |
                                                 #   dense_rerank | hybrid_rerank | graph |
                                                 #   hybrid_graph | hybrid_graph_rerank
 ```
 
 Cada execução grava um JSON em `evals/results/` e imprime o custo da execução e o acumulado.
+
+## Integração contínua
+
+A cada push e pull request, o [GitHub Actions](.github/workflows/ci.yml) roda, **sem segredos e
+sem nenhuma chamada paga**:
+
+1. `ruff check`, `ruff format --check`, `mypy` (strict) e `pytest`, com o Neo4j como serviço
+   para os testes de integração do grafo;
+2. um **gate de qualidade**: sobe o Qdrant, ingere os documentos a partir do cache de
+   embeddings, mede a busca do retriever padrão nas 30 perguntas e falha se recall@5, recall@10
+   ou MRR ficarem abaixo dos mínimos (`eval_gate_min` em `src/config.py`, cerca de uma pergunta
+   abaixo dos valores medidos). O relatório fica como artefato da execução.
+
+As evals de geração (resposta + juiz) custam ~US$ 0,02 por execução e ficam fora da CI: rodam
+localmente, e o resultado é commitado em `evals/results/` junto com a mudança que avaliam.
 
 ## Custos e limites
 
@@ -260,10 +287,13 @@ src/
   api/          FastAPI: POST /ask
   graph_db.py   consultas Cypher ao Neo4j
   embeddings.py Voyage AI com controle de ritmo
+  embedding_cache.py  cache de embeddings versionado (CI e clones sem chave)
   costs.py      orçamento e registro de custos
   config.py     todas as configurações
-evals/          golden dataset, métricas, juiz LLM, qualidade do grafo e resultados
-data/           mundo fictício (world.json), documentos gerados (raw/) e cache da extração (graph/)
+evals/          golden dataset, métricas, juiz LLM, qualidade do grafo, gate da CI e resultados
+data/           mundo fictício (world.json), documentos gerados (raw/), cache da extração
+                (graph/) e cache de embeddings (embeddings/)
+.github/        workflow da CI
 scripts/        geração do mundo, dos documentos e do golden dataset
 tests/          testes (espelham src/ e evals/)
 ```
