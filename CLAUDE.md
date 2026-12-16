@@ -33,6 +33,17 @@ uv run python -m scripts.export_embedding_cache  # atualiza o cache de embedding
 uv run --with playwright python -m scripts.capture_media  # prints/GIF do README (API e Neo4j no ar)
 ```
 
+### Subir a stack
+
+- Antes de rodar API, evals com Qdrant ou GraphRAG, confira `docker ps`. Se não houver nada (codespace novo ou Docker limpo), suba do zero, sem custo de API (tudo vem de caches commitados):
+  ```bash
+  docker compose --profile app up -d --build        # baixa as imagens, faz o build da API (modelo de ~1,1 GB), rag-ingest repopula o Qdrant
+  uv run python -m src.ingest.build_graph data/raw  # só para o GraphRAG: carrega o Neo4j a partir da extração em cache
+  ```
+  A primeira subida leva alguns minutos; avise o usuário.
+- Sem `--profile app`, sobem só `rag-qdrant` e `rag-neo4j` (desenvolvimento com uvicorn). O `down` também precisa de `--profile app` para parar `rag-api`.
+- Disco cheio (32 GB no codespace): `docker builder prune -f`.
+
 ## Estrutura
 
 ```
