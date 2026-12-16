@@ -176,8 +176,11 @@ class Settings(BaseSettings):
     otel_excluded_urls: str = "health"
 
     # Cost control
-    budget_total_usd: float = 5.0
-    budget_per_run_usd: float = 0.5
+    # The API credit (US$ 5.00) is shared by three projects; this is this repo's share:
+    # ~US$ 0.40 already spent + US$ 0.20 for project 3 calling /ask. Counts only this
+    # repo's ledger, so it does not protect the whole account.
+    budget_total_usd: float = 0.60
+    budget_per_run_usd: float = 0.20
     cost_ledger_path: Path = Path("data/cost_ledger.jsonl")
     chars_per_token_estimate: float = 3.0
 

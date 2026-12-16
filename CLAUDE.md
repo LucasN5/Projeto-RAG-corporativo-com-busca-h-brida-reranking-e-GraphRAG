@@ -92,8 +92,10 @@ integrado com tracing Langfuse entre serviços.
 - O cliente recebe a chave explicitamente: `Anthropic(api_key=settings.rag_anthropic_api_key)`. Nunca dependa da leitura automática de `ANTHROPIC_API_KEY` pelo SDK.
 - A API é paga com créditos pré-pagos, separados da assinatura Claude. Todo código que chama LLM ou embeddings passa pelo controle de custo abaixo.
 - Limites (em `src/config.py`, sobrescrevíveis por variável de ambiente):
-  - `budget_total_usd = 5.0`: teto acumulado do projeto inteiro (crédito disponível na API: ~US$ 5).
-  - `budget_per_run_usd = 0.5`: teto por execução de script (`generate_docs`, `generate_golden`, `evals.run`, ingestão).
+  - `budget_total_usd = 0.60`: teto acumulado deste projeto. O crédito da API (US$ 5,00) é dividido entre os três projetos; a fatia deste é o gasto até a fase 7 (~US$ 0,40) mais US$ 0,20 para as chamadas do Projeto 3 ao `/ask`.
+  - `budget_per_run_usd = 0.20`: teto por execução de script (`generate_docs`, `generate_golden`, `evals.run`, ingestão) e por requisição da API.
+  - O teto só soma o ledger deste repositório: **não protege a conta inteira**. Os Projetos 2 e 3 têm tetos próprios, que somados a este devem caber nos US$ 5,00.
+  - Uma rodada completa de `evals.run` custa ~US$ 0,02 (cabem ~10 na margem); um `/ask`, ~US$ 0,0004.
 - Controle em `src/costs.py`: calcula custo de cada chamada pelo `usage` da resposta (tokens de entrada/saída × preço do modelo em config) e registra em `data/cost_ledger.jsonl` (data, script, modelo, tokens, custo).
 - Antes de cada chamada, verificar o acumulado; se a próxima chamada estimada ultrapassar qualquer limite, parar com erro `BudgetExceededError` mostrando gasto atual e limite. Nunca contornar o limite: pedir ao usuário para aumentá-lo.
 - Scripts imprimem ao final: custo da execução e acumulado vs. teto.

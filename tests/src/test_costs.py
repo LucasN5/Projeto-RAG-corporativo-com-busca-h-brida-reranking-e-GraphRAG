@@ -141,10 +141,10 @@ def test_unknown_model_is_refused(tmp_path: Path) -> None:
 
 
 def test_report_shows_run_and_total(tmp_path: Path) -> None:
-    tracker = CostTracker("test_script", make_settings(tmp_path))
-    report = tracker.report()
-    assert "this run: US$ 0.0000" in report
-    assert "of US$ 5.00" in report
+    settings = make_settings(tmp_path, budget_total_usd=3.0, budget_per_run_usd=0.25)
+    report = CostTracker("test_script", settings).report()
+    assert "this run: US$ 0.0000 (limit US$ 0.25)" in report
+    assert "of US$ 3.00" in report
 
 
 def test_settings_read_budget_from_env(monkeypatch: pytest.MonkeyPatch) -> None:

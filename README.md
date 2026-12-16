@@ -332,8 +332,11 @@ Os limites ficam em `src/config.py` e podem ser trocados por variável de ambien
 
 | Limite | Padrão | Variável |
 |---|---|---|
-| Teto total do projeto | US$ 5,00 | `BUDGET_TOTAL_USD` |
-| Teto por execução de script | US$ 0,50 | `BUDGET_PER_RUN_USD` |
+| Teto total do projeto | US$ 0,60 | `BUDGET_TOTAL_USD` |
+| Teto por execução de script | US$ 0,20 | `BUDGET_PER_RUN_USD` |
+
+O crédito da API (US$ 5,00) é dividido com dois outros projetos que vão consumir este serviço.
+A fatia deste é o que já foi gasto mais US$ 0,20 para as chamadas que eles farão ao `/ask`.
 
 Antes de cada chamada, o custo estimado é comparado com os dois tetos. Se algum for ultrapassado,
 a execução para com `BudgetExceededError` sem fazer a chamada. Todo o projeto até a fase 5
