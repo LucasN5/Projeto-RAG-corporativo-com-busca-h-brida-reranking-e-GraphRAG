@@ -166,10 +166,14 @@ Python 3.12 · [uv](https://docs.astral.sh/uv/) · FastAPI + Pydantic v2 · Qdra
 
 ### 1. Pré-requisitos
 
-- **GitHub Codespaces** (recomendado: já vem com Docker e Python) ou uma máquina com Docker,
-  Python 3.12 e [uv](https://docs.astral.sh/uv/getting-started/installation/).
+- **GitHub Codespaces** (recomendado) ou uma máquina com Docker, Python 3.12 e
+  [uv](https://docs.astral.sh/uv/getting-started/installation/). O repositório traz um
+  devcontainer (`.devcontainer/devcontainer.json`): o codespace já sobe com Python 3.12, Docker,
+  uv 0.13.14 (a mesma versão do Dockerfile) e as dependências instaladas (`uv sync`). Uma
+  máquina de **2 cores** basta para o fluxo padrão; escolha **4 cores** se for usar o GraphRAG.
 - Duas chaves de API, cadastradas como variáveis de ambiente (no Codespaces: *Settings →
-  Codespaces → Secrets*, depois reinicie o codespace):
+  Codespaces → Secrets*; o devcontainer declara as duas, então o GitHub as pede ao criar o
+  codespace):
 
 | Variável | Para quê | Onde obter |
 |---|---|---|
@@ -194,7 +198,7 @@ nova precisa de embedding e de resposta) e para as evals de geração.
 
 ```bash
 uv sync          # instala as dependências
-uv run pytest    # 174 testes, sem chamadas pagas
+uv run pytest    # 188 testes, sem chamadas pagas
 ```
 
 ### 3. Subir o Qdrant e ingerir os documentos
@@ -269,6 +273,9 @@ custo) e então a API (serviço `rag-api`) na porta `PORT` (padrão 8001). A ima
 modelo do reranker. Ela tem cerca de 3 GB, e o primeiro build leva alguns minutos. As chaves vêm das variáveis de ambiente
 do host. O `data/cost_ledger.jsonl` é montado no container, então o teto de orçamento conta o
 que os scripts locais já gastaram e continua valendo depois de reiniciar.
+
+O disco de um codespace (32 GB) enche depois de alguns builds da imagem. Para liberar espaço,
+apague o cache de build: `docker builder prune -f` (o próximo build só demora mais).
 
 #### Tracing (OpenTelemetry)
 

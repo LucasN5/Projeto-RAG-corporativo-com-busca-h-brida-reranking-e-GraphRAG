@@ -1,0 +1,17 @@
+{
+  "name": "rag-hibrido",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postCreateCommand": "curl -LsSf https://astral.sh/uv/0.13.14/install.sh | sh && ~/.local/bin/uv sync",
+  "forwardPorts": [8001, 6333, 7474, 7687],
+  "secrets": {
+    "RAG_ANTHROPIC_API_KEY": {
+      "description": "Chave da API Anthropic deste projeto (nunca ANTHROPIC_API_KEY)"
+    },
+    "EMBEDDINGS_API_KEY": {
+      "description": "Chave da API Voyage para embeddings"
+    }
+  }
+}
