@@ -12,6 +12,7 @@ Projeto de portfólio para vaga de AI Engineer: cada técnica nova entra com gan
 - Embeddings via API; reranker cross-encoder local (`BAAI/bge-reranker-base`)
 - Testes: `pytest`; lint/format: `ruff`; tipos: `mypy`
 - Serviços sobem com `docker compose`
+- Tracing: OpenTelemetry (`src/tracing.py`), export OTLP/HTTP opcional (Langfuse no compose integrado)
 
 ## Comandos
 

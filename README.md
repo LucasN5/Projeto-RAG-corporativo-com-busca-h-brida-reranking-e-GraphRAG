@@ -155,12 +155,12 @@ Os resultados completos de cada execução, pergunta a pergunta, estão em `eval
 | 4 | Reranking com cross-encoder (`BAAI/bge-reranker-base`, top-20 → top-5) | ✅ |
 | 5 | GraphRAG: entidades e relações em Neo4j (variante opcional) | ✅ |
 | 6 | CI no GitHub Actions com limiar mínimo nas evals | ✅ |
-| 7 | Integração com outros serviços: imagem Docker, `GET /health`, propagação de trace | 🚧 |
+| 7 | Integração com outros serviços: imagem Docker, `GET /health`, propagação de trace | ✅ |
 
 ## Stack
 
 Python 3.12 · [uv](https://docs.astral.sh/uv/) · FastAPI + Pydantic v2 · Qdrant · Voyage AI
-(`voyage-4-lite`) · Claude (Anthropic API) · fastembed/ONNX (reranker local) · pytest · ruff · mypy · Docker Compose
+(`voyage-4-lite`) · Claude (Anthropic API) · fastembed/ONNX (reranker local) · OpenTelemetry · pytest · ruff · mypy · Docker Compose
 
 ## Como testar
 
@@ -269,6 +269,32 @@ e então a API na porta `PORT` (padrão 8001). A imagem já traz o modelo do rer
 cerca de 3 GB, e o primeiro build leva alguns minutos. As chaves vêm das variáveis de ambiente
 do host. O `data/cost_ledger.jsonl` é montado no container, então o teto de orçamento conta o
 que os scripts locais já gastaram e continua valendo depois de reiniciar.
+
+#### Tracing (OpenTelemetry)
+
+A API continua o trace de quem a chama: se a requisição traz o header W3C `traceparent`, os
+spans deste serviço entram no mesmo trace. Sem o header, a API começa um trace novo. Cada
+`/ask` gera esta árvore:
+
+```
+POST /ask
+└─ rag.ask                      retriever, k, citações, confiança, custo total
+   ├─ rag.retrieve              doc_ids recuperados
+   │  └─ embeddings voyage-4-lite   (só se a pergunta não está no cache)
+   └─ rag.generate
+      └─ budgeted chat claude-haiku-5-5   tokens e custo
+         └─ anthropic.messages.create     span do próprio SDK (gen_ai.*)
+```
+
+Os spans só saem do processo se houver um endpoint OTLP/HTTP configurado, por exemplo o do
+Langfuse:
+
+```bash
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=https://<host>/api/public/otel/v1/traces
+export OTEL_EXPORTER_OTLP_TRACES_HEADERS="Authorization=Basic $(echo -n 'pk-...:sk-...' | base64 -w0)"
+```
+
+O `/health` não é rastreado, para o healthcheck não encher o backend de traces.
 
 ### 5. Rodar as evals (opcional)
 

@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 from src.config import Settings
 from src.costs import (
@@ -213,3 +214,44 @@ def test_budgeted_embeddings_stops_before_exceeding_budget(tmp_path: Path) -> No
 def test_voyage_client_requires_embeddings_key(tmp_path: Path) -> None:
     with pytest.raises(MissingApiKeyError):
         make_voyage_client(make_settings(tmp_path, embeddings_api_key=None))
+
+
+def test_llm_call_is_traced_with_cost_but_no_genai_usage(
+    tmp_path: Path, spans: InMemorySpanExporter
+) -> None:
+    budgeted = BudgetedMessages(
+        FakeClient(FakeMessages(FakeUsage(1000, 200))), CostTracker("test", make_settings(tmp_path))
+    )
+    ask(budgeted)
+    (span,) = spans.get_finished_spans()
+    attributes = dict(span.attributes or {})
+    assert attributes["rag.model"] == MODEL
+    assert attributes["rag.input_tokens"] == 1000
+    assert attributes["rag.output_tokens"] == 200
+    assert attributes["rag.cost_usd"] == pytest.approx(budgeted.tracker.run_cost)
+    # The Anthropic SDK reports gen_ai.* itself: repeating it would double-count tokens.
+    assert not any(key.startswith("gen_ai.") for key in attributes)
+
+
+def test_embeddings_call_is_traced_with_genai_attributes(
+    tmp_path: Path, spans: InMemorySpanExporter
+) -> None:
+    budgeted = BudgetedEmbeddings(FakeVoyage(), CostTracker("test", make_settings(tmp_path)))
+    budgeted.embed(["a", "b"], model="voyage-4-lite", input_type="query", output_dimension=2)
+    (span,) = spans.get_finished_spans()
+    attributes = dict(span.attributes or {})
+    assert attributes["gen_ai.provider.name"] == "voyage_ai"
+    assert attributes["gen_ai.request.model"] == "voyage-4-lite"
+    assert attributes["gen_ai.usage.input_tokens"] == 1_000_000
+    assert attributes["rag.cost_usd"] == pytest.approx(budgeted.tracker.run_cost)
+
+
+def test_budget_refusal_is_traced_as_error(tmp_path: Path, spans: InMemorySpanExporter) -> None:
+    settings = make_settings(tmp_path, budget_per_run_usd=0.0)
+    budgeted = BudgetedMessages(
+        FakeClient(FakeMessages(FakeUsage(10, 10))), CostTracker("test", settings)
+    )
+    with pytest.raises(BudgetExceededError):
+        ask(budgeted)
+    (span,) = spans.get_finished_spans()
+    assert not span.status.is_ok

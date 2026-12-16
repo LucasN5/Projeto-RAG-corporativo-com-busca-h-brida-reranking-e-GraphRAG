@@ -165,6 +165,16 @@ class Settings(BaseSettings):
         default_factory=lambda: {"recall@5": 0.60, "recall@10": 0.84, "mrr": 0.51}
     )
 
+    # Tracing (OpenTelemetry): the API continues the caller's trace from the W3C
+    # `traceparent` header. Spans are exported over OTLP/HTTP only when an endpoint is set
+    # (e.g. Langfuse: https://<host>/api/public/otel/v1/traces); unset, nothing leaves.
+    otel_service_name: str = "rag-hibrido"
+    otel_exporter_otlp_traces_endpoint: str | None = None
+    # "key=value,key2=value2" (Langfuse: "Authorization=Basic <base64 public:secret>").
+    otel_exporter_otlp_traces_headers: SecretStr | None = None
+    # Not traced: the healthcheck runs every few seconds and would bury the real traces.
+    otel_excluded_urls: str = "health"
+
     # Cost control
     budget_total_usd: float = 5.0
     budget_per_run_usd: float = 0.5

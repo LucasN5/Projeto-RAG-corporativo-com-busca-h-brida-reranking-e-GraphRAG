@@ -5,6 +5,7 @@
 - Before each call, the worst-case cost (estimated input + max_tokens output) is checked
   against the per-run and project-wide budgets; exceeding either raises BudgetExceededError.
   Never work around it: ask for the limit to be raised (env BUDGET_TOTAL_USD / BUDGET_PER_RUN_USD).
+- Each call is also a tracing span with its model, tokens and cost (src/tracing.py).
 """
 
 from __future__ import annotations
@@ -13,14 +14,19 @@ import json
 import math
 import uuid
 from collections.abc import Callable, Mapping, Sequence
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
 from anthropic import Anthropic
+from opentelemetry import trace
+from opentelemetry.trace import Span, SpanKind
 from voyageai.client import Client as VoyageClient
 
 from src.config import ModelPrice, Settings, get_settings
+
+_tracer = trace.get_tracer(__name__)
 
 
 class BudgetExceededError(RuntimeError):
@@ -189,12 +195,16 @@ class BudgetedMessages:
         self.tracker = tracker
 
     def create(self, *, model: str, max_tokens: int, **kwargs: Any) -> Any:
-        prompt_text = _prompt_text(kwargs)
-        input_tokens = estimate_tokens(prompt_text, self.tracker.settings.chars_per_token_estimate)
-        self.tracker.check(self.tracker.estimate_call_cost(model, input_tokens, max_tokens))
-        response = self._client.messages.create(model=model, max_tokens=max_tokens, **kwargs)
-        self.tracker.record(model, response.usage)
-        return response
+        # The Anthropic SDK emits its own GenAI span for the HTTP call, nested in this one.
+        with _call_span("chat", model, self.tracker) as span:
+            prompt_text = _prompt_text(kwargs)
+            chars_per_token = self.tracker.settings.chars_per_token_estimate
+            input_tokens = estimate_tokens(prompt_text, chars_per_token)
+            self.tracker.check(self.tracker.estimate_call_cost(model, input_tokens, max_tokens))
+            response = self._client.messages.create(model=model, max_tokens=max_tokens, **kwargs)
+            cost = self.tracker.record(model, response.usage)
+            _set_usage(span, response.usage, cost, genai=False)
+            return response
 
 
 class BudgetedEmbeddings:
@@ -207,14 +217,49 @@ class BudgetedEmbeddings:
     def embed(
         self, texts: list[str], *, model: str, input_type: str, output_dimension: int
     ) -> list[list[float]]:
-        chars_per_token = self.tracker.settings.chars_per_token_estimate
-        input_tokens = sum(estimate_tokens(t, chars_per_token) for t in texts)
-        self.tracker.check(self.tracker.estimate_call_cost(model, input_tokens, 0))
-        result = self._client.embed(
-            texts, model=model, input_type=input_type, output_dimension=output_dimension
-        )
-        self.tracker.record(model, EmbeddingUsage(input_tokens=result.total_tokens))
-        return [[float(x) for x in vector] for vector in result.embeddings]
+        with _call_span("embeddings", model, self.tracker, provider="voyage_ai") as span:
+            chars_per_token = self.tracker.settings.chars_per_token_estimate
+            input_tokens = sum(estimate_tokens(t, chars_per_token) for t in texts)
+            self.tracker.check(self.tracker.estimate_call_cost(model, input_tokens, 0))
+            result = self._client.embed(
+                texts, model=model, input_type=input_type, output_dimension=output_dimension
+            )
+            usage = EmbeddingUsage(input_tokens=result.total_tokens)
+            _set_usage(span, usage, self.tracker.record(model, usage), genai=True)
+            return [[float(x) for x in vector] for vector in result.embeddings]
+
+
+def _call_span(
+    operation: str, model: str, tracker: CostTracker, provider: str | None = None
+) -> AbstractContextManager[Span]:
+    """Span for one paid call: budget check, call and cost (no-op outside the API).
+
+    With `provider`, the span carries the OpenTelemetry GenAI attributes, so backends such as
+    Langfuse show it as a model call. Leave it out when the SDK emits that span itself (the
+    Anthropic SDK does), or the tokens would be counted twice.
+    """
+    attributes: dict[str, str] = {
+        "rag.operation": operation,
+        "rag.model": model,
+        "rag.script": tracker.script,
+        "rag.run_id": tracker.run_id,
+    }
+    if provider:
+        attributes |= {
+            "gen_ai.operation.name": operation,
+            "gen_ai.provider.name": provider,
+            "gen_ai.request.model": model,
+        }
+    name = f"{operation} {model}" if provider else f"budgeted {operation} {model}"
+    kind = SpanKind.CLIENT if provider else SpanKind.INTERNAL
+    return _tracer.start_as_current_span(name, kind=kind, attributes=attributes)
+
+
+def _set_usage(span: Span, usage: UsageLike, cost: float, *, genai: bool) -> None:
+    prefix = "gen_ai.usage" if genai else "rag"
+    span.set_attribute(f"{prefix}.input_tokens", usage.input_tokens)
+    span.set_attribute(f"{prefix}.output_tokens", usage.output_tokens)
+    span.set_attribute("rag.cost_usd", round(cost, 8))
 
 
 def _prompt_text(kwargs: Mapping[str, Any]) -> str:

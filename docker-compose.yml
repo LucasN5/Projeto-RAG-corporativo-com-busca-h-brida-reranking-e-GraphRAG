@@ -57,6 +57,10 @@ services:
       NEO4J_URL: bolt://neo4j:7687
       RAG_ANTHROPIC_API_KEY:  # passed through from the host (Codespaces secrets)
       EMBEDDINGS_API_KEY:
+      # Tracing (optional): spans go to this OTLP/HTTP endpoint, e.g. Langfuse's
+      # /api/public/otel/v1/traces with "Authorization=Basic <base64 public:secret>".
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:
+      OTEL_EXPORTER_OTLP_TRACES_HEADERS:
     volumes:
       # The ledger holds the project's total spend: the budget must survive restarts
       # and count what local scripts spent too.
