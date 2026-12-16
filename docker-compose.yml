@@ -1,5 +1,5 @@
-# Vector store for dense (and, from phase 3, sparse) retrieval.
-# Neo4j joins in phase 5 (needs a 4-core codespace).
+# Vector store (dense + sparse) and, from phase 5, the knowledge graph.
+# Neo4j needs a 4-core codespace.
 services:
   qdrant:
     image: qdrant/qdrant:v1.20.4
@@ -10,5 +10,22 @@ services:
       - qdrant_storage:/qdrant/storage
     restart: unless-stopped
 
+  neo4j:
+    image: neo4j:2026.11.0-community
+    ports:
+      # Bound to localhost only: authentication is off for local development, so the
+      # database must not be reachable from outside this machine.
+      - "127.0.0.1:7474:7474"  # browser
+      - "127.0.0.1:7687:7687"  # bolt
+    environment:
+      NEO4J_AUTH: none
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 1g
+      NEO4J_server_memory_pagecache_size: 256m
+    volumes:
+      - neo4j_data:/data
+    restart: unless-stopped
+
 volumes:
   qdrant_storage:
+  neo4j_data:

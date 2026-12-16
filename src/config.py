@@ -105,6 +105,45 @@ class Settings(BaseSettings):
     rerank_threads: int | None = None  # None: onnxruntime default (all cores)
     models_cache_dir: Path = Path(".cache/models")
 
+    # Knowledge graph (phase 5): LLM extraction -> Neo4j
+    neo4j_url: str = "bolt://localhost:7687"
+    neo4j_user: str | None = None  # None: no auth (local docker compose)
+    neo4j_password: SecretStr | None = None
+    # Short: when Neo4j is down, graph retrieval is skipped instead of stalling /ask.
+    neo4j_connection_timeout_s: float = 2.0
+    neo4j_max_retry_time_s: float = 2.0
+    # Every node carries this namespace, so tests can use their own and clean up.
+    graph_namespace: str = "main"
+    extraction_effort: str = "low"
+    extraction_max_tokens: int = 6000
+    extraction_cache_path: Path = Path("data/graph/extractions.jsonl")
+    # Graph retrieval: docs that state a relation of a query entity (1 hop) rank first,
+    # then docs about its neighbors, then relations one hop further.
+    graph_hop1_weight: float = 1.0
+    graph_neighbor_weight: float = 0.5
+    graph_hop2_weight: float = 0.25
+    # Relations whose cue (word prefix, accent-free) appears in the query weigh more:
+    # "contratos aprovados por X" follows APPROVED_BY before ATTENDED.
+    graph_cue_boost: float = 3.0
+    graph_relation_cues: dict[str, tuple[str, ...]] = Field(
+        default_factory=lambda: {
+            "SUPPLIED_BY": ("fornec", "contratad", "operadora", "prestador"),
+            "APPROVED_BY": ("aprov",),
+            "MANAGED_BY": ("gestor", "gerid", "area"),
+            "REPLACES": ("substitu", "renov", "anterior"),
+            "ATTENDED": ("particip", "reuni", "presen"),
+            "DISCUSSED": ("discut", "pauta", "reuni", "tratad"),
+            "REFERENCES": ("segu", "referenc", "cita", "remet"),
+            "WORKS_IN": ("trabalh", "area"),
+            "REPORTS_TO": ("subordin", "chefe", "superior", "report"),
+            "OWNS": ("responsav", "dono"),
+        }
+    )
+    # Hubs (areas) link to almost everything: not expanded at the second hop.
+    graph_hub_types: tuple[str, ...] = ("area",)
+    graph_candidates: int = 20
+    graph_chunks_per_doc: int = 2
+
     # Retrieval and answer generation
     retriever: str = "hybrid_rerank"  # see RETRIEVERS in src/retrieval/factory.py
     retrieval_k: int = 5
