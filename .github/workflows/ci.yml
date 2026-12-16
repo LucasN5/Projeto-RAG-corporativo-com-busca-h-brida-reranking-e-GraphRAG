@@ -28,7 +28,7 @@ jobs:
           - 7687:7687
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2  # no major tags are published
         with:
           enable-cache: true
       - run: uv sync --locked
@@ -51,7 +51,7 @@ jobs:
           - 6333:6333
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2  # no major tags are published
         with:
           enable-cache: true
       - run: uv sync --locked
