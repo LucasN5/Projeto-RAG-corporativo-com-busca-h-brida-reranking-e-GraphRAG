@@ -230,54 +230,71 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def main() -> None:
-    args = parse_args()
-    settings = get_settings()
+def run_eval(
+    settings: Settings,
+    retriever_name: str,
+    generation: bool,
+    tracker: CostTracker,
+    limit: int | None = None,
+) -> dict[str, Any]:
+    """Evaluate the golden set; returns the report (not saved)."""
     ks = settings.eval_ks
-    generation = not args.no_generation
-    retriever_name = args.retriever or settings.retriever
-    questions = load_golden(settings.golden_path)[: args.limit]
-    tracker = CostTracker("evals.run", settings)
-
+    questions = load_golden(settings.golden_path)[:limit]
     qdrant = QdrantClient(url=settings.qdrant_url)
     if not qdrant.collection_exists(settings.qdrant_collection):
         raise SystemExit("Qdrant collection not found: run `uv run python -m src.ingest data/raw`")
 
-    try:
-        embedder = make_embedder(tracker, make_rate_limiter(settings), settings)
-        texts = [q.question for q in questions]
-        vectors = dict(zip(texts, embedder.embed_queries(texts), strict=True))
-        retriever = build_retriever(retriever_name, qdrant, PrecomputedQueries(vectors), settings)
-        messages = (
-            BudgetedMessages(make_anthropic_client(settings), tracker) if generation else None
+    embedder = make_embedder(tracker, make_rate_limiter(settings), settings)
+    texts = [q.question for q in questions]
+    vectors = dict(zip(texts, embedder.embed_queries(texts), strict=True))
+    retriever = build_retriever(retriever_name, qdrant, PrecomputedQueries(vectors), settings)
+    messages = BudgetedMessages(make_anthropic_client(settings), tracker) if generation else None
+
+    results: list[QuestionResult] = []
+    for q in questions:
+        chunks, result = retrieval_metrics(q, retriever, ks)
+        if messages is not None:
+            generation_metrics(q, chunks, result, messages, settings)
+        results.append(result)
+        print(
+            f"{q.id} [{q.type}] recall@5={result.recall[f'@{ks[0]}']} "
+            f"answered={result.answered} correctness={result.correctness}"
         )
 
-        results: list[QuestionResult] = []
-        for q in questions:
-            chunks, result = retrieval_metrics(q, retriever, ks)
-            if messages is not None:
-                generation_metrics(q, chunks, result, messages, settings)
-            results.append(result)
-            print(
-                f"{q.id} [{q.type}] recall@5={result.recall[f'@{ks[0]}']} "
-                f"answered={result.answered} correctness={result.correctness}"
-            )
+    return {
+        "timestamp": datetime.now(UTC).isoformat(timespec="seconds"),
+        "git_commit": git_commit(),
+        "config": run_config(settings, retriever_name, generation),
+        "summary": summarize(results, ks),
+        "by_type": by_type(results, ks),
+        "cost_usd": round(tracker.run_cost, 6),
+        "questions": [r.model_dump() for r in results],
+    }
 
-        summary = summarize(results, ks)
-        stamp = datetime.now(UTC)
-        report = {
-            "timestamp": stamp.isoformat(timespec="seconds"),
-            "git_commit": git_commit(),
-            "config": run_config(settings, retriever_name, generation),
-            "summary": summary,
-            "by_type": by_type(results, ks),
-            "cost_usd": round(tracker.run_cost, 6),
-            "questions": [r.model_dump() for r in results],
-        }
-        settings.eval_results_dir.mkdir(parents=True, exist_ok=True)
-        path = settings.eval_results_dir / f"{stamp:%Y%m%d-%H%M%S}_{retriever_name}.json"
-        path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"\n{format_summary(summary)}\nSaved {path}")
+
+def save_report(report: dict[str, Any], settings: Settings) -> Path:
+    stamp = datetime.fromisoformat(report["timestamp"])
+    retriever_name = report["config"]["retriever"]
+    settings.eval_results_dir.mkdir(parents=True, exist_ok=True)
+    path = settings.eval_results_dir / f"{stamp:%Y%m%d-%H%M%S}_{retriever_name}.json"
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def main() -> None:
+    args = parse_args()
+    settings = get_settings()
+    tracker = CostTracker("evals.run", settings)
+    try:
+        report = run_eval(
+            settings,
+            args.retriever or settings.retriever,
+            not args.no_generation,
+            tracker,
+            args.limit,
+        )
+        path = save_report(report, settings)
+        print(f"\n{format_summary(report['summary'])}\nSaved {path}")
     finally:
         print(tracker.report())
 
