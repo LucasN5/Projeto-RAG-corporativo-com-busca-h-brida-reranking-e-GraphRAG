@@ -1,0 +1,157 @@
+{
+  "entities": {
+    "area": {
+      "world": 5,
+      "graph": 8,
+      "recall": 1.0,
+      "precision": 0.625,
+      "missing": [],
+      "extras": [
+        "Coordenação de Segurança da Informação",
+        "Gerência de Infraestrutura",
+        "Gerência de Tecnologia da Informação"
+      ]
+    },
+    "contract": {
+      "world": 15,
+      "graph": 15,
+      "recall": 1.0,
+      "precision": 1.0,
+      "missing": [],
+      "extras": []
+    },
+    "meeting": {
+      "world": 10,
+      "graph": 10,
+      "recall": 1.0,
+      "precision": 1.0,
+      "missing": [],
+      "extras": []
+    },
+    "person": {
+      "world": 20,
+      "graph": 20,
+      "recall": 1.0,
+      "precision": 1.0,
+      "missing": [],
+      "extras": []
+    },
+    "policy": {
+      "world": 20,
+      "graph": 20,
+      "recall": 1.0,
+      "precision": 1.0,
+      "missing": [],
+      "extras": []
+    },
+    "supplier": {
+      "world": 10,
+      "graph": 10,
+      "recall": 1.0,
+      "precision": 1.0,
+      "missing": [],
+      "extras": []
+    }
+  },
+  "relations": {
+    "SUPPLIED_BY": {
+      "world": 15,
+      "graph": 15,
+      "recall": 1.0,
+      "precision": 1.0,
+      "missing": [],
+      "wrong": []
+    },
+    "APPROVED_BY": {
+      "world": 15,
+      "graph": 15,
+      "recall": 1.0,
+      "precision": 1.0,
+      "missing": [],
+      "wrong": []
+    },
+    "MANAGED_BY": {
+      "world": 15,
+      "graph": 16,
+      "recall": 1.0,
+      "precision": 0.9375,
+      "missing": [],
+      "wrong": [
+        "C13 MANAGED_BY area:gerencia de infraestrutura"
+      ]
+    },
+    "ATTENDED": {
+      "world": 50,
+      "graph": 50,
+      "recall": 1.0,
+      "precision": 1.0,
+      "missing": [],
+      "wrong": []
+    },
+    "DISCUSSED": {
+      "world": 30,
+      "graph": 31,
+      "recall": 1.0,
+      "precision": 0.967741935483871,
+      "missing": [],
+      "wrong": [
+        "M03 DISCUSSED POL-COMP-04"
+      ]
+    },
+    "WORKS_IN": {
+      "world": 20,
+      "graph": 23,
+      "recall": 1.0,
+      "precision": 0.8695652173913043,
+      "missing": [],
+      "wrong": [
+        "P09 WORKS_IN area:gerencia de tecnologia da informacao",
+        "P10 WORKS_IN area:gerencia de infraestrutura",
+        "P11 WORKS_IN area:coordenacao de seguranca da informacao"
+      ]
+    },
+    "REPORTS_TO": {
+      "world": 15,
+      "graph": 23,
+      "recall": 1.0,
+      "precision": 0.6521739130434783,
+      "missing": [],
+      "wrong": [
+        "P02 REPORTS_TO P04",
+        "P05 REPORTS_TO P07",
+        "P09 REPORTS_TO P10",
+        "P09 REPORTS_TO P11",
+        "P12 REPORTS_TO P09",
+        "P13 REPORTS_TO P14",
+        "P14 REPORTS_TO P15",
+        "P17 REPORTS_TO P18"
+      ]
+    },
+    "OWNS": {
+      "world": 40,
+      "graph": 46,
+      "recall": 0.95,
+      "precision": 0.8260869565217391,
+      "missing": [
+        "FIN OWNS POL-FIN-04",
+        "TI OWNS POL-TI-03"
+      ],
+      "wrong": [
+        "P02 OWNS POL-RH-04",
+        "P05 OWNS POL-FIN-01",
+        "P05 OWNS POL-FIN-03",
+        "P05 OWNS POL-FIN-04",
+        "P09 OWNS POL-TI-01",
+        "P09 OWNS POL-TI-02",
+        "P13 OWNS POL-COMP-01",
+        "P17 OWNS POL-JUR-01"
+      ]
+    }
+  },
+  "summary": {
+    "entity_recall": 1.0,
+    "entity_precision": 0.963855421686747,
+    "relation_recall": 0.99,
+    "relation_precision": 0.9041095890410958
+  }
+}
