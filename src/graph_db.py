@@ -2,12 +2,14 @@
 
 Model (every node has `ns`, the graph namespace):
   (:Document {doc_id, doc_type, title})
-  (:Entity {key, type, name, aliases})
+  (:Entity:Contract|Supplier|Person|Area|Policy|Meeting {key, type, name, aliases})
   (:Document)-[:MENTIONS {about}]->(:Entity)     about: the entity is the document's subject
-  (:Entity)-[:REL {type, doc_ids}]->(:Entity)     doc_ids: documents that state the relation
+  (:Entity)-[:APPROVED_BY|SUPPLIED_BY|... {doc_ids}]->(:Entity)
+                                                 doc_ids: documents that state the relation
 
-Relation types are a property (not Neo4j relationship types) so queries can filter them as
-parameters. The graph is small (hundreds of nodes) and rebuilt whole on every write.
+Labels and relationship types cannot be query parameters, so writes run one statement per
+type from fixed lists (never from input); reads use type(r). The graph is small (hundreds
+of nodes) and rebuilt whole on every write.
 """
 
 from __future__ import annotations
@@ -19,7 +21,19 @@ from typing import Any
 from neo4j import Driver, GraphDatabase
 
 from src.config import Settings
+from src.ingest.extraction import RELATION_TYPES
 from src.ingest.graph import GraphData
+
+# A second label per entity type (fixed set, never user input): Neo4j Browser colors nodes
+# by label and queries can match (:Contract) directly.
+TYPE_LABELS = {
+    "contract": "Contract",
+    "supplier": "Supplier",
+    "person": "Person",
+    "area": "Area",
+    "policy": "Policy",
+    "meeting": "Meeting",
+}
 
 INDEXES = (
     "CREATE INDEX entity_key IF NOT EXISTS FOR (e:Entity) ON (e.ns, e.key)",
@@ -83,13 +97,18 @@ def write_graph(driver: Driver, graph: GraphData, ns: str) -> None:
         ns=ns,
         docs=[d.model_dump() for d in graph.documents],
     )
-    _run(
-        driver,
-        "UNWIND $entities AS e CREATE (:Entity {ns: $ns, key: e.key, type: e.type, "
-        "name: e.name, aliases: e.aliases})",
-        ns=ns,
-        entities=[e.model_dump(include={"key", "type", "name", "aliases"}) for e in graph.entities],
-    )
+    for entity_type, label in TYPE_LABELS.items():  # labels cannot be query parameters
+        _run(
+            driver,
+            f"UNWIND $entities AS e CREATE (:Entity:{label} {{ns: $ns, key: e.key, "
+            "type: e.type, name: e.name, aliases: e.aliases})",
+            ns=ns,
+            entities=[
+                e.model_dump(include={"key", "type", "name", "aliases"})
+                for e in graph.entities
+                if e.type == entity_type
+            ],
+        )
     mentions = [
         {"doc_id": doc_id, "key": e.key, "about": doc_id in e.about_in}
         for e in graph.entities
@@ -103,14 +122,15 @@ def write_graph(driver: Driver, graph: GraphData, ns: str) -> None:
         ns=ns,
         mentions=mentions,
     )
-    _run(
-        driver,
-        "UNWIND $rels AS r "
-        "MATCH (a:Entity {ns: $ns, key: r.source}), (b:Entity {ns: $ns, key: r.target}) "
-        "CREATE (a)-[:REL {type: r.type, doc_ids: r.doc_ids}]->(b)",
-        ns=ns,
-        rels=[r.model_dump() for r in graph.relations],
-    )
+    for rel_type in RELATION_TYPES:
+        _run(
+            driver,
+            "UNWIND $rels AS r "
+            "MATCH (a:Entity {ns: $ns, key: r.source}), (b:Entity {ns: $ns, key: r.target}) "
+            f"CREATE (a)-[:{rel_type} {{doc_ids: r.doc_ids}}]->(b)",
+            ns=ns,
+            rels=[r.model_dump() for r in graph.relations if r.type == rel_type],
+        )
 
 
 @dataclass(frozen=True)
@@ -153,7 +173,7 @@ class Neighborhood:
 
 
 EDGE_RETURN = (
-    "a.key AS source, r.type AS type, b.key AS target, r.doc_ids AS doc_ids "
+    "a.key AS source, type(r) AS type, b.key AS target, r.doc_ids AS doc_ids "
     "ORDER BY source, type, target"
 )
 
@@ -172,7 +192,7 @@ def neighborhood(
     hop1 = _edges(
         _run(
             driver,
-            "MATCH (s:Entity {ns: $ns})-[r:REL]-(:Entity {ns: $ns}) WHERE s.key IN $seeds "
+            "MATCH (s:Entity {ns: $ns})-[r]-(:Entity {ns: $ns}) WHERE s.key IN $seeds "
             f"WITH DISTINCT r, startNode(r) AS a, endNode(r) AS b RETURN {EDGE_RETURN}",
             ns=ns,
             seeds=seeds,
@@ -183,7 +203,7 @@ def neighborhood(
     result.hop2 = _edges(
         _run(
             driver,
-            "MATCH (n:Entity {ns: $ns})-[r:REL]-(:Entity {ns: $ns}) "
+            "MATCH (n:Entity {ns: $ns})-[r]-(:Entity {ns: $ns}) "
             "WHERE n.key IN $neighbors AND NOT n.type IN $hubs "
             "WITH DISTINCT r, startNode(r) AS a, endNode(r) AS b "
             f"WHERE NOT a.key IN $seeds AND NOT b.key IN $seeds RETURN {EDGE_RETURN}",

@@ -11,7 +11,16 @@ from neo4j import Driver
 from neo4j.exceptions import ServiceUnavailable
 
 from src.config import Settings
-from src.graph_db import delete_namespace, load_entities, make_driver, neighborhood, write_graph
+from src.graph_db import (
+    TYPE_LABELS,
+    _run,
+    delete_namespace,
+    load_entities,
+    make_driver,
+    neighborhood,
+    write_graph,
+)
+from src.ingest.extraction import ENTITY_TYPES
 from src.ingest.graph import build_graph
 from tests.src.ingest.test_extraction import document
 from tests.src.ingest.test_graph import entity, extraction
@@ -72,6 +81,15 @@ def test_write_and_read_entities(driver: Driver, ns: str) -> None:
     keys = [e.key for e in load_entities(driver, ns)]
     assert keys == sorted(e.key for e in GRAPH.entities)
 
+    labels = _run(
+        driver,
+        "MATCH (e:Entity {ns: $ns, key: 'contract:C01'}) RETURN labels(e) AS labels",
+        ns=ns,
+    )
+    assert sorted(labels[0]["labels"]) == ["Contract", "Entity"]
+    types = _run(driver, "MATCH (:Entity {ns: $ns})-[r]->() RETURN DISTINCT type(r) AS t", ns=ns)
+    assert {row["t"] for row in types} == {"APPROVED_BY", "ATTENDED", "MANAGED_BY", "WORKS_IN"}
+
     write_graph(driver, GRAPH, ns)  # rewrite replaces, never duplicates
     assert len(load_entities(driver, ns)) == len(GRAPH.entities)
 
@@ -98,3 +116,7 @@ def test_hub_is_expanded_when_it_is_a_seed(driver: Driver, ns: str) -> None:
         "contract:C01",
         "contract:C06",
     }
+
+
+def test_every_entity_type_has_a_label() -> None:
+    assert set(TYPE_LABELS) == set(ENTITY_TYPES)

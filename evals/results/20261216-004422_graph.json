@@ -1,0 +1,1011 @@
+{
+  "timestamp": "2026-12-16T00:44:22+00:00",
+  "git_commit": "97dc4e8",
+  "config": {
+    "retriever": "graph",
+    "fusion_candidates": null,
+    "rrf_k": null,
+    "bm25_k1": 1.2,
+    "bm25_b": 0.75,
+    "rerank_model": null,
+    "rerank_candidates": null,
+    "graph": {
+      "extraction_model": "claude-haiku-5-5",
+      "extraction_effort": "low",
+      "hop1_weight": 1.0,
+      "neighbor_weight": 0.5,
+      "hop2_weight": 0.25,
+      "hub_types": [
+        "area"
+      ],
+      "cue_boost": 3.0,
+      "candidates": 20,
+      "chunks_per_doc": 2
+    },
+    "embeddings_model": "voyage-4-lite",
+    "embeddings_dim": 1024,
+    "chunk_max_chars": 1500,
+    "chunk_overlap_chars": 200,
+    "answer_k": 5,
+    "answer_model": null,
+    "answer_effort": null,
+    "judge_model": null
+  },
+  "summary": {
+    "n_questions": 30,
+    "recall@5": 0.3462,
+    "recall@10": 0.4423,
+    "recall@20": 0.5705,
+    "mrr": 0.2591,
+    "faithfulness": null,
+    "answer_relevancy": null,
+    "correctness": null,
+    "citation_recall": null
+  },
+  "by_type": {
+    "multi_hop": {
+      "n_questions": 7,
+      "recall@5": 0.2857,
+      "recall@10": 0.5,
+      "recall@20": 0.6905,
+      "mrr": 0.3587,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "citation_recall": null
+    },
+    "sem_resposta": {
+      "n_questions": 4,
+      "recall@5": null,
+      "recall@10": null,
+      "recall@20": null,
+      "mrr": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "citation_recall": null
+    },
+    "sigla": {
+      "n_questions": 6,
+      "recall@5": 0.8333,
+      "recall@10": 0.8333,
+      "recall@20": 1.0,
+      "mrr": 0.5,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "citation_recall": null
+    },
+    "simples": {
+      "n_questions": 7,
+      "recall@5": 0.2857,
+      "recall@10": 0.4286,
+      "recall@20": 0.4286,
+      "mrr": 0.1548,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "citation_recall": null
+    },
+    "versao": {
+      "n_questions": 6,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "recall@20": 0.1667,
+      "mrr": 0.0238,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "citation_recall": null
+    }
+  },
+  "cost_usd": 0.0,
+  "questions": [
+    {
+      "id": "q001",
+      "type": "simples",
+      "question": "Qual é o valor total do contrato com a TransLog para locação de caminhões pesados?",
+      "expected_doc_ids": [
+        "contrato-c01"
+      ],
+      "retrieved_doc_ids": [
+        "ata-m03",
+        "comunicado-contrato-c01",
+        "comunicado-contrato-c14",
+        "contrato-c01",
+        "contrato-c14",
+        "manual-contrato-c01",
+        "manual-contrato-c14",
+        "comunicado-m03"
+      ],
+      "recall": {
+        "@5": 0.0,
+        "@10": 1.0,
+        "@20": 1.0
+      },
+      "reciprocal_rank": 0.25,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q002",
+      "type": "simples",
+      "question": "Quem é o responsável pela Política de Backup e Recuperação de Desastres?",
+      "expected_doc_ids": [
+        "pol-ti-03-v1-0"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-m08",
+        "comunicado-pol-ti-03-v1-0",
+        "pol-ti-03-v1-0",
+        "ata-m08",
+        "manual-pol-ti-03",
+        "ata-m02",
+        "comunicado-contrato-c10",
+        "comunicado-contrato-c13",
+        "comunicado-m02",
+        "contrato-c10"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0,
+        "@20": 1.0
+      },
+      "reciprocal_rank": 0.3333333333333333,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q003",
+      "type": "simples",
+      "question": "Qual é o prazo para enviar um pedido de reembolso de despesas médicas?",
+      "expected_doc_ids": [
+        "pol-rh-03-v1-0"
+      ],
+      "retrieved_doc_ids": [],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.0,
+        "@20": 0.0
+      },
+      "reciprocal_rank": 0.0,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q004",
+      "type": "simples",
+      "question": "Até quando vai o contrato de vale-refeição e vale-alimentação?",
+      "expected_doc_ids": [
+        "contrato-c06"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-contrato-c06",
+        "contrato-c06",
+        "manual-contrato-c06",
+        "ata-m06",
+        "comunicado-m06",
+        "faq-rh-novos-colaboradores",
+        "ata-m01",
+        "ata-m03",
+        "ata-m04",
+        "ata-m05"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0,
+        "@20": 1.0
+      },
+      "reciprocal_rank": 0.5,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q005",
+      "type": "simples",
+      "question": "Quanto a empresa paga de bônus por indicação de um candidato contratado?",
+      "expected_doc_ids": [
+        "pol-rh-04-v1-0"
+      ],
+      "retrieved_doc_ids": [],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.0,
+        "@20": 0.0
+      },
+      "reciprocal_rank": 0.0,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q006",
+      "type": "simples",
+      "question": "Qual é o limite mensal do cartão corporativo?",
+      "expected_doc_ids": [
+        "pol-fin-03-v1-0"
+      ],
+      "retrieved_doc_ids": [],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.0,
+        "@20": 0.0
+      },
+      "reciprocal_rank": 0.0,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q007",
+      "type": "simples",
+      "question": "O que foi decidido sobre o fornecimento de combustível na reunião de revisão dos contratos com vencimento em 2026?",
+      "expected_doc_ids": [
+        "ata-m10"
+      ],
+      "retrieved_doc_ids": [],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.0,
+        "@20": 0.0
+      },
+      "reciprocal_rank": 0.0,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q008",
+      "type": "sigla",
+      "question": "Qual é o fornecedor do contrato C07?",
+      "expected_doc_ids": [
+        "contrato-c07"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-contrato-c07",
+        "contrato-c07",
+        "faq-rh-reembolso-medico",
+        "manual-contrato-c07",
+        "ata-m04",
+        "ata-m10",
+        "comunicado-m04",
+        "comunicado-m10",
+        "faq-rh-novos-colaboradores",
+        "ata-m01"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0,
+        "@20": 1.0
+      },
+      "reciprocal_rank": 0.5,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q009",
+      "type": "sigla",
+      "question": "Do que trata a POL-JUR-04?",
+      "expected_doc_ids": [
+        "pol-jur-04-v1-0"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-pol-jur-04-v1-0",
+        "faq-rh-conduta",
+        "manual-pol-jur-04",
+        "ata-m07",
+        "comunicado-m07",
+        "pol-jur-04-v1-0",
+        "faq-rh-novos-colaboradores",
+        "ata-m09",
+        "comunicado-m09",
+        "comunicado-pol-jur-01-v1-0"
+      ],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.0,
+        "@20": 1.0
+      },
+      "reciprocal_rank": 0.16666666666666666,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q010",
+      "type": "sigla",
+      "question": "Quem aprovou o C13 e qual é o valor dele?",
+      "expected_doc_ids": [
+        "contrato-c13"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-contrato-c13",
+        "contrato-c13",
+        "manual-contrato-c13",
+        "ata-m08",
+        "comunicado-m08",
+        "manual-pol-ti-03",
+        "pol-ti-03-v1-0",
+        "comunicado-contrato-c03",
+        "contrato-c03",
+        "manual-contrato-c03"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0,
+        "@20": 1.0
+      },
+      "reciprocal_rank": 0.5,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q011",
+      "type": "sigla",
+      "question": "Quais são o RPO e o RTO definidos na POL-TI-03?",
+      "expected_doc_ids": [
+        "pol-ti-03-v1-0"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-m08",
+        "comunicado-pol-ti-03-v1-0",
+        "pol-ti-03-v1-0",
+        "ata-m08",
+        "manual-pol-ti-03",
+        "comunicado-contrato-c03",
+        "comunicado-contrato-c09",
+        "comunicado-contrato-c10",
+        "comunicado-contrato-c13",
+        "comunicado-pol-ti-01-v1-0"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0,
+        "@20": 1.0
+      },
+      "reciprocal_rank": 0.3333333333333333,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q012",
+      "type": "sigla",
+      "question": "Quem participou da reunião M02?",
+      "expected_doc_ids": [
+        "ata-m02"
+      ],
+      "retrieved_doc_ids": [
+        "ata-m02",
+        "comunicado-m02",
+        "comunicado-pol-ti-01-v1-0",
+        "comunicado-pol-ti-01-v2-0",
+        "pol-ti-01-v1-0",
+        "faq-rh-trabalho-remoto",
+        "comunicado-pol-ti-02-v1-0",
+        "manual-pol-ti-01",
+        "manual-pol-ti-02",
+        "pol-ti-01-v2-0"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0,
+        "@20": 1.0
+      },
+      "reciprocal_rank": 1.0,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q013",
+      "type": "sigla",
+      "question": "Qual é a data de término do C04?",
+      "expected_doc_ids": [
+        "contrato-c04"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-contrato-c04",
+        "contrato-c04",
+        "manual-contrato-c04",
+        "ata-m09",
+        "comunicado-contrato-c05",
+        "comunicado-m09",
+        "contrato-c05",
+        "manual-contrato-c05",
+        "ata-m01",
+        "ata-m03"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0,
+        "@20": 1.0
+      },
+      "reciprocal_rank": 0.5,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q014",
+      "type": "multi_hop",
+      "question": "Quais contratos aprovados por Carlos Eduardo Lima vencem em 2027?",
+      "expected_doc_ids": [
+        "contrato-c01",
+        "contrato-c03",
+        "contrato-c06"
+      ],
+      "retrieved_doc_ids": [
+        "ata-m03",
+        "comunicado-contrato-c01",
+        "comunicado-contrato-c02",
+        "comunicado-contrato-c03",
+        "comunicado-contrato-c06",
+        "comunicado-contrato-c07",
+        "comunicado-contrato-c08",
+        "comunicado-contrato-c14",
+        "contrato-c01",
+        "contrato-c02"
+      ],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.0,
+        "@20": 0.3333333333333333
+      },
+      "reciprocal_rank": 0.1111111111111111,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q015",
+      "type": "multi_hop",
+      "question": "Qual é o valor somado dos contratos com a NuvemCerta Tecnologia?",
+      "expected_doc_ids": [
+        "contrato-c03",
+        "contrato-c13"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-contrato-c03",
+        "comunicado-contrato-c13",
+        "contrato-c03",
+        "contrato-c13",
+        "manual-contrato-c03",
+        "manual-contrato-c13",
+        "ata-m08",
+        "comunicado-m08",
+        "manual-pol-ti-03",
+        "pol-ti-03-v1-0"
+      ],
+      "recall": {
+        "@5": 0.5,
+        "@10": 1.0,
+        "@20": 1.0
+      },
+      "reciprocal_rank": 0.3333333333333333,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q016",
+      "type": "multi_hop",
+      "question": "Qual contrato substituiu o C04 de vigilância, com qual fornecedor e por qual valor?",
+      "expected_doc_ids": [
+        "contrato-c05",
+        "ata-m09"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-contrato-c04",
+        "contrato-c04",
+        "manual-contrato-c04",
+        "comunicado-contrato-c05",
+        "contrato-c05",
+        "manual-contrato-c05",
+        "ata-m09",
+        "comunicado-m09",
+        "ata-m01",
+        "ata-m03"
+      ],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.5,
+        "@20": 1.0
+      },
+      "reciprocal_rank": 0.2,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q017",
+      "type": "multi_hop",
+      "question": "Quais contratos foram discutidos nas reuniões de que Helena Vasconcelos participou?",
+      "expected_doc_ids": [
+        "ata-m01",
+        "ata-m07",
+        "ata-m10"
+      ],
+      "retrieved_doc_ids": [
+        "ata-m01",
+        "ata-m07",
+        "ata-m10",
+        "comunicado-m01",
+        "comunicado-m07",
+        "comunicado-m10",
+        "comunicado-contrato-c12",
+        "comunicado-pol-jur-01-v1-0",
+        "comunicado-pol-jur-01-v2-0",
+        "comunicado-pol-jur-02-v1-0"
+      ],
+      "recall": {
+        "@5": 1.0,
+        "@10": 1.0,
+        "@20": 1.0
+      },
+      "reciprocal_rank": 1.0,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q018",
+      "type": "multi_hop",
+      "question": "Pela alçada vigente, quem deve aprovar um contrato de R$ 750.000,00 da área de TI?",
+      "expected_doc_ids": [
+        "pol-comp-02-v2-1",
+        "contrato-c09"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-contrato-c03",
+        "comunicado-contrato-c09",
+        "comunicado-contrato-c10",
+        "comunicado-contrato-c13",
+        "contrato-c03",
+        "contrato-c09",
+        "contrato-c10",
+        "contrato-c13",
+        "manual-contrato-c03",
+        "manual-contrato-c09"
+      ],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.0,
+        "@20": 0.5
+      },
+      "reciprocal_rank": 0.16666666666666666,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q019",
+      "type": "multi_hop",
+      "question": "Qual política de TI a política de trabalho remoto manda seguir, e quanto tempo dura no máximo uma sessão de VPN?",
+      "expected_doc_ids": [
+        "pol-rh-02-v2-0",
+        "pol-ti-02-v1-0"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-pol-rh-02-v2-0",
+        "faq-rh-beneficios",
+        "faq-rh-trabalho-remoto",
+        "manual-pol-rh-02",
+        "pol-rh-02-v2-0",
+        "comunicado-m06",
+        "faq-rh-novos-colaboradores",
+        "comunicado-pol-rh-02-v1-0",
+        "pol-rh-02-v1-0",
+        "comunicado-pol-ti-02-v1-0"
+      ],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.5,
+        "@20": 0.5
+      },
+      "reciprocal_rank": 0.2,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q020",
+      "type": "multi_hop",
+      "question": "Qual é o teto anual de reembolso médico e qual operadora fornece o plano de saúde corporativo?",
+      "expected_doc_ids": [
+        "pol-rh-03-v1-0",
+        "contrato-c07"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-contrato-c07",
+        "contrato-c07",
+        "faq-rh-reembolso-medico",
+        "manual-contrato-c07",
+        "ata-m04",
+        "ata-m10",
+        "comunicado-m04",
+        "comunicado-m10",
+        "faq-rh-novos-colaboradores",
+        "ata-m01"
+      ],
+      "recall": {
+        "@5": 0.5,
+        "@10": 0.5,
+        "@20": 0.5
+      },
+      "reciprocal_rank": 0.5,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q021",
+      "type": "versao",
+      "question": "Qual é o valor atual da diária de alimentação em viagens a trabalho?",
+      "expected_doc_ids": [
+        "pol-fin-01-v2-2"
+      ],
+      "retrieved_doc_ids": [],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.0,
+        "@20": 0.0
+      },
+      "reciprocal_rank": 0.0,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q022",
+      "type": "versao",
+      "question": "Com quantos dias de antecedência devo solicitar minhas férias?",
+      "expected_doc_ids": [
+        "pol-rh-01-v2-1"
+      ],
+      "retrieved_doc_ids": [],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.0,
+        "@20": 0.0
+      },
+      "reciprocal_rank": 0.0,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q023",
+      "type": "versao",
+      "question": "Até que valor um gerente de área pode aprovar um contrato?",
+      "expected_doc_ids": [
+        "pol-comp-02-v2-1"
+      ],
+      "retrieved_doc_ids": [],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.0,
+        "@20": 0.0
+      },
+      "reciprocal_rank": 0.0,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q024",
+      "type": "versao",
+      "question": "Qual é o tamanho mínimo de senha exigido atualmente?",
+      "expected_doc_ids": [
+        "pol-ti-01-v2-0"
+      ],
+      "retrieved_doc_ids": [],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.0,
+        "@20": 0.0
+      },
+      "reciprocal_rank": 0.0,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q025",
+      "type": "versao",
+      "question": "Qual é o valor máximo de um brinde que posso aceitar de um fornecedor?",
+      "expected_doc_ids": [
+        "pol-jur-01-v2-0"
+      ],
+      "retrieved_doc_ids": [],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.0,
+        "@20": 0.0
+      },
+      "reciprocal_rank": 0.0,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q026",
+      "type": "versao",
+      "question": "Qual era o valor da diária de alimentação na versão 1.0 da POL-FIN-01?",
+      "expected_doc_ids": [
+        "pol-fin-01-v1-0"
+      ],
+      "retrieved_doc_ids": [
+        "comunicado-pol-fin-01-v1-0",
+        "comunicado-pol-fin-01-v2-0",
+        "comunicado-pol-fin-01-v2-2",
+        "faq-rh-despesas",
+        "faq-rh-viagens",
+        "manual-pol-fin-01",
+        "pol-fin-01-v1-0",
+        "pol-fin-01-v2-0",
+        "pol-fin-01-v2-2",
+        "ata-m05"
+      ],
+      "recall": {
+        "@5": 0.0,
+        "@10": 0.0,
+        "@20": 1.0
+      },
+      "reciprocal_rank": 0.14285714285714285,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q027",
+      "type": "sem_resposta",
+      "question": "Qual é o valor do contrato de serviços de limpeza da Nexora?",
+      "expected_doc_ids": [],
+      "retrieved_doc_ids": [],
+      "recall": {
+        "@5": null,
+        "@10": null,
+        "@20": null
+      },
+      "reciprocal_rank": null,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q028",
+      "type": "sem_resposta",
+      "question": "Quem é o CEO da Nexora Logística?",
+      "expected_doc_ids": [],
+      "retrieved_doc_ids": [],
+      "recall": {
+        "@5": null,
+        "@10": null,
+        "@20": null
+      },
+      "reciprocal_rank": null,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q029",
+      "type": "sem_resposta",
+      "question": "Qual é o valor do contrato C16?",
+      "expected_doc_ids": [],
+      "retrieved_doc_ids": [],
+      "recall": {
+        "@5": null,
+        "@10": null,
+        "@20": null
+      },
+      "reciprocal_rank": null,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    },
+    {
+      "id": "q030",
+      "type": "sem_resposta",
+      "question": "Qual percentual de PLR foi pago aos colaboradores em 2025?",
+      "expected_doc_ids": [],
+      "retrieved_doc_ids": [],
+      "recall": {
+        "@5": null,
+        "@10": null,
+        "@20": null
+      },
+      "reciprocal_rank": null,
+      "answer": null,
+      "cited_doc_ids": [],
+      "answered": null,
+      "citation_recall": null,
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "correctness": null,
+      "judge_rationale": null,
+      "error": null
+    }
+  ]
+}
