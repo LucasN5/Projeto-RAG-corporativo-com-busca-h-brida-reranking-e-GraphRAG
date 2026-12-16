@@ -5,12 +5,15 @@ from __future__ import annotations
 import time
 from collections import deque
 from collections.abc import Callable, Iterator
+from functools import lru_cache
+from pathlib import Path
 from typing import Protocol
 
 from voyageai.error import RateLimitError
 
 from src.config import Settings, get_settings
 from src.costs import BudgetedEmbeddings, CostTracker, estimate_tokens, make_voyage_client
+from src.embedding_cache import CachedEmbedder, EmbeddingCache
 
 WINDOW_S = 61.0  # one minute plus a margin, so the provider's window has surely rolled
 
@@ -155,11 +158,26 @@ class VoyageEmbedder:
         return self._embed(texts, "query")
 
 
+@lru_cache(maxsize=2)
+def get_embedding_cache(path: Path) -> EmbeddingCache:
+    """Loaded once per process (the API builds an embedder per request)."""
+    return EmbeddingCache.load(path)
+
+
 def make_embedder(
     tracker: CostTracker,
     limiter: RateLimiter,
     settings: Settings | None = None,
     progress: Callable[[str], None] | None = None,
-) -> VoyageEmbedder:
+    persist: bool = True,
+) -> CachedEmbedder:
+    """Voyage behind the committed embedding cache; the Voyage client (and its key) is only
+    created when a text is missing from the cache."""
     s = settings or get_settings()
-    return VoyageEmbedder(BudgetedEmbeddings(make_voyage_client(s), tracker), limiter, s, progress)
+
+    def provider() -> VoyageEmbedder:
+        return VoyageEmbedder(
+            BudgetedEmbeddings(make_voyage_client(s), tracker), limiter, s, progress
+        )
+
+    return CachedEmbedder(get_embedding_cache(s.embeddings_cache_path), provider, s, persist)

@@ -80,6 +80,8 @@ class Settings(BaseSettings):
     embeddings_rate_limit_retries: int = 2
     embeddings_timeout_s: float = 60.0
     embeddings_max_retries: int = 3
+    # Committed cache: CI and fresh clones embed nothing (src/embedding_cache.py).
+    embeddings_cache_path: Path = Path("data/embeddings/cache.npz")
 
     # Ingestion and chunking
     chunk_max_chars: int = 1500
@@ -157,6 +159,11 @@ class Settings(BaseSettings):
     golden_path: Path = Path("evals/golden.jsonl")
     eval_results_dir: Path = Path("evals/results")
     eval_ks: tuple[int, ...] = (5, 10)
+    # CI quality gate (evals/gate.py): retrieval only, so no paid call. Minimums sit about
+    # one question below the measured hybrid_rerank values (0.641 / 0.878 / 0.555).
+    eval_gate_min: dict[str, float] = Field(
+        default_factory=lambda: {"recall@5": 0.60, "recall@10": 0.84, "mrr": 0.51}
+    )
 
     # Cost control
     budget_total_usd: float = 5.0

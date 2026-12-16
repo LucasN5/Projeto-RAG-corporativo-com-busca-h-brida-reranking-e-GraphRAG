@@ -27,7 +27,7 @@ class RagService:
 
     def ask(self, question: str, k: int) -> Answer:
         tracker = CostTracker("api", self._settings)
-        embedder = make_embedder(tracker, self._limiter, self._settings)
+        embedder = make_embedder(tracker, self._limiter, self._settings, persist=False)
         retriever = build_retriever(
             self._settings.retriever, self._qdrant, embedder, self._settings
         )
