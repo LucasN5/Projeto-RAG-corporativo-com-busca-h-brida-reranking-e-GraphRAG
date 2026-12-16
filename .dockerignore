@@ -1,0 +1,16 @@
+# Only what the Dockerfile copies is needed; keep secrets and caches out of the context.
+.git
+.github
+.venv
+.cache
+.env
+.env.*
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+docs
+evals
+tests
+data/cost_ledger.jsonl
+data/pdf_sources

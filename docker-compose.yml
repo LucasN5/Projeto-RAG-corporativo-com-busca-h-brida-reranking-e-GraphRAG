@@ -1,5 +1,9 @@
 # Vector store (dense + sparse) and, from phase 5, the knowledge graph.
 # Neo4j needs a 4-core codespace.
+#
+# `docker compose up -d` starts only the databases (local development with uvicorn).
+# The `app` profile also builds the API image, ingests the documents and serves /ask:
+#   docker compose --profile app up -d --build
 services:
   qdrant:
     image: qdrant/qdrant:v1.20.4
@@ -24,6 +28,52 @@ services:
       NEO4J_server_memory_pagecache_size: 256m
     volumes:
       - neo4j_data:/data
+    restart: unless-stopped
+
+  # One-off job: fills Qdrant from data/raw (vectors from the committed cache, no cost).
+  ingest:
+    profiles: [app]
+    image: rag-hibrido:latest
+    build: .
+    command: >-
+      sh -c "python -m scripts.wait_for_services qdrant && python -m src.ingest data/raw"
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      EMBEDDINGS_API_KEY:  # only needed for documents missing from the cache
+    volumes:
+      - ./data/cost_ledger.jsonl:/app/data/cost_ledger.jsonl
+    depends_on:
+      - qdrant
+
+  api:
+    profiles: [app]
+    image: rag-hibrido:latest
+    build: .
+    ports:
+      - "${PORT:-8001}:${PORT:-8001}"
+    environment:
+      PORT: ${PORT:-8001}
+      QDRANT_URL: http://qdrant:6333
+      NEO4J_URL: bolt://neo4j:7687
+      RAG_ANTHROPIC_API_KEY:  # passed through from the host (Codespaces secrets)
+      EMBEDDINGS_API_KEY:
+    volumes:
+      # The ledger holds the project's total spend: the budget must survive restarts
+      # and count what local scripts spent too.
+      - ./data/cost_ledger.jsonl:/app/data/cost_ledger.jsonl
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os, urllib.request; urllib.request.urlopen(f'http://localhost:{os.environ[\"PORT\"]}/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    depends_on:
+      ingest:
+        condition: service_completed_successfully
     restart: unless-stopped
 
 volumes:

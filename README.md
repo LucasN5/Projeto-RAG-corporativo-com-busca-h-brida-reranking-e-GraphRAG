@@ -155,6 +155,7 @@ Os resultados completos de cada execução, pergunta a pergunta, estão em `eval
 | 4 | Reranking com cross-encoder (`BAAI/bge-reranker-base`, top-20 → top-5) | ✅ |
 | 5 | GraphRAG: entidades e relações em Neo4j (variante opcional) | ✅ |
 | 6 | CI no GitHub Actions com limiar mínimo nas evals | ✅ |
+| 7 | Integração com outros serviços: imagem Docker, `GET /health`, propagação de trace | 🚧 |
 
 ## Stack
 
@@ -253,6 +254,21 @@ Contrato do endpoint `POST /ask`:
 
 Erros: `422` para entrada inválida, `429` quando o orçamento estoura, `503` quando o limite de
 requisições da Voyage se esgota (tente de novo em um minuto).
+
+`GET /health` devolve `{"status": "ok"}` assim que a API está no ar (não consulta Qdrant nem
+Neo4j).
+
+#### Ou tudo em containers
+
+```bash
+docker compose --profile app up -d --build
+```
+
+Sobe o Qdrant e o Neo4j, roda a ingestão uma vez (serviço `ingest`, vetores do cache, sem custo)
+e então a API na porta `PORT` (padrão 8001). A imagem já traz o modelo do reranker. Ela tem
+cerca de 3 GB, e o primeiro build leva alguns minutos. As chaves vêm das variáveis de ambiente
+do host. O `data/cost_ledger.jsonl` é montado no container, então o teto de orçamento conta o
+que os scripts locais já gastaram e continua valendo depois de reiniciar.
 
 ### 5. Rodar as evals (opcional)
 
