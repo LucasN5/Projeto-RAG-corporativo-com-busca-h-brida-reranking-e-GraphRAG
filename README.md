@@ -91,6 +91,36 @@ as fontes oficiais (citation recall). O ganho maior foi nas perguntas sobre vers
 políticas. As métricas de geração variam dentro do ruído do juiz: com 30 perguntas, cada uma
 vale ~0,03. O custo é latência, porque o cross-encoder roda em CPU.
 
+### GraphRAG (fase 5): variante opcional
+
+O Claude Haiku 5.5 extraiu de cada documento, com *structured output*, as entidades (contratos,
+fornecedores, pessoas, áreas, políticas, reuniões) e as relações entre elas (aprovado por,
+fornecido por, participou de, discutiu, substitui...), guardando de quais documentos cada relação
+veio. O grafo fica no Neo4j. Na busca, as entidades citadas na pergunta são reconhecidas pelo
+nome, sem LLM, e os documentos ligados a elas por até dois saltos entram como uma terceira lista
+na fusão RRF, antes do reranker.
+
+**Qualidade da extração** contra o gabarito (`data/world.json`, `evals/graph_quality.py`):
+100% das entidades e 99% das relações encontradas, com precisão de 96% e 90%. Os erros estão em
+hierarquia e responsáveis por políticas, relações que as perguntas não usam.
+
+| Métrica | Híbrida + rerank (padrão) | Híbrida + grafo + rerank |
+|---|---|---|
+| recall@5 | 0,641 | 0,660 |
+| recall@10 | 0,878 | 0,891 |
+| MRR | 0,555 | 0,561 |
+| citation recall | 0,641 | 0,660 |
+| correctness | 0,933 | 0,933 |
+| multi-hop: recall@5 / recall@10 | 0,38 / 0,69 | 0,45 / 0,74 |
+
+O grafo melhora a busca nas perguntas multi-hop ("contratos aprovados por Carlos", "operadora
+do plano de saúde"), mas as respostas não mudaram: a correctness ficou igual pergunta a
+pergunta. Como o ganho é pequeno e o grafo exige o Neo4j, a extração e uma máquina maior, ele
+ficou como **variante opcional** (`RETRIEVER=hybrid_graph_rerank`), e o padrão continua sem
+grafo. A primeira versão do grafo não ajudava; o ganho veio de normalizar a ativação pelo grau
+dos nós (hubs como uma área inteira não inundam a lista) e de priorizar as relações citadas na
+pergunta. Com só 7 perguntas multi-hop, o resultado é indicativo, não definitivo.
+
 Os resultados completos de cada execução, pergunta a pergunta, estão em `evals/results/`.
 
 ## Roadmap
@@ -102,8 +132,8 @@ Os resultados completos de cada execução, pergunta a pergunta, estão em `eval
 | 2 | Evals e baseline | ✅ |
 | 3 | BM25 e fusão RRF (busca híbrida) | ✅ |
 | 4 | Reranking com cross-encoder (`BAAI/bge-reranker-base`, top-20 → top-5) | ✅ |
-| 5 | GraphRAG: entidades e relações em Neo4j | ⏳ próxima |
-| 6 | CI no GitHub Actions com limiar mínimo nas evals | — |
+| 5 | GraphRAG: entidades e relações em Neo4j (variante opcional) | ✅ |
+| 6 | CI no GitHub Actions com limiar mínimo nas evals | ⏳ próxima |
 
 ## Stack
 
@@ -134,7 +164,7 @@ ingestão, na API e nas evals.
 
 ```bash
 uv sync          # instala as dependências
-uv run pytest    # 131 testes, sem chamadas pagas
+uv run pytest    # 167 testes, sem chamadas pagas
 ```
 
 ### 3. Subir o Qdrant e ingerir os documentos
@@ -152,6 +182,19 @@ US$ 0,01 e fica dentro da cota gratuita da Voyage.
 > for interrompida, basta rodar o mesmo comando de novo: ela continua de onde parou. Com cartão
 > cadastrado, aumente os limites com `EMBEDDINGS_REQUESTS_PER_MINUTE` e
 > `EMBEDDINGS_TOKENS_PER_MINUTE`.
+
+**Opcional, GraphRAG** (pede um codespace de 4 cores; o Neo4j usa ~1 GB de RAM):
+
+```bash
+uv run python -m src.ingest.build_graph data/raw   # monta o grafo no Neo4j
+uv run python -m evals.graph_quality               # confere o grafo contra o gabarito
+RETRIEVER=hybrid_graph_rerank uv run uvicorn src.api.main:app --port 8001
+```
+
+A extração já está em cache (`data/graph/extractions.jsonl`), então montar o grafo não chama a
+API. Só documentos novos ou alterados são extraídos, a ~US$ 0,0006 cada. O Neo4j roda sem
+senha e só aceita conexões da própria máquina. Se ele estiver fora do ar, a busca segue só com
+densa e BM25.
 
 ### 4. Subir a API e perguntar
 
@@ -187,7 +230,8 @@ requisições da Voyage se esgota (tente de novo em um minuto).
 uv run python -m evals.run                      # busca + geração + juiz: ~US$ 0,02, ~7 min
 uv run python -m evals.run --no-generation      # só métricas de busca: custo quase zero
 uv run python -m evals.run --retriever hybrid   # compara variantes: dense | sparse | hybrid |
-                                                #   dense_rerank | hybrid_rerank
+                                                #   dense_rerank | hybrid_rerank | graph |
+                                                #   hybrid_graph | hybrid_graph_rerank
 ```
 
 Cada execução grava um JSON em `evals/results/` e imprime o custo da execução e o acumulado.
@@ -202,22 +246,24 @@ Os limites ficam em `src/config.py` e podem ser trocados por variável de ambien
 | Teto por execução de script | US$ 0,50 | `BUDGET_PER_RUN_USD` |
 
 Antes de cada chamada, o custo estimado é comparado com os dois tetos. Se algum for ultrapassado,
-a execução para com `BudgetExceededError` sem fazer a chamada. Todo o projeto até a fase 4
-custou cerca de US$ 0,30. O reranker roda localmente e não tem custo de API.
+a execução para com `BudgetExceededError` sem fazer a chamada. Todo o projeto até a fase 5
+custou cerca de US$ 0,40 (a extração do grafo, US$ 0,08). O reranker roda localmente e não tem custo de API.
 
 ## Estrutura
 
 ```
 src/
-  ingest/       leitura de markdown e PDF, chunking e indexação (densa + BM25)
-  retrieval/    dense.py, sparse.py, bm25.py, fusion.py (RRF), rerank.py, factory.py
+  ingest/       leitura de markdown e PDF, chunking, indexação (densa + BM25),
+                extração de entidades/relações (extraction.py) e montagem do grafo
+  retrieval/    dense.py, sparse.py, bm25.py, fusion.py (RRF), rerank.py, graph.py, factory.py
   generation/   prompt, chamada ao Claude e validação de citações
   api/          FastAPI: POST /ask
+  graph_db.py   consultas Cypher ao Neo4j
   embeddings.py Voyage AI com controle de ritmo
   costs.py      orçamento e registro de custos
   config.py     todas as configurações
-evals/          golden dataset, métricas, juiz LLM e resultados
-data/           mundo fictício (world.json) e documentos gerados (raw/)
+evals/          golden dataset, métricas, juiz LLM, qualidade do grafo e resultados
+data/           mundo fictício (world.json), documentos gerados (raw/) e cache da extração (graph/)
 scripts/        geração do mundo, dos documentos e do golden dataset
 tests/          testes (espelham src/ e evals/)
 ```

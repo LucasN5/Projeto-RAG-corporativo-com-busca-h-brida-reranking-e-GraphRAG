@@ -19,11 +19,13 @@ Projeto de portfólio para vaga de AI Engineer: cada técnica nova entra com gan
 uv sync                                  # instala dependências
 docker compose up -d                     # sobe Qdrant (e Neo4j)
 uv run python -m src.ingest data/raw     # ingere documentos (incremental; --recreate refaz tudo)
+uv run python -m src.ingest.build_graph data/raw  # extrai entidades/relações (cache) e carrega o Neo4j
 uv run uvicorn src.api.main:app --reload --port 8001
 uv run pytest                            # testes
 uv run ruff check . && uv run ruff format .
 uv run mypy src
 uv run python -m evals.run               # roda evals e grava em evals/results/
+uv run python -m evals.graph_quality     # qualidade do grafo extraído vs. world.json
 ```
 
 ## Estrutura
