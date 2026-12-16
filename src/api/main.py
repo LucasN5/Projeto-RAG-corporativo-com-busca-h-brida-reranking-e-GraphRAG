@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from qdrant_client import QdrantClient
 
 from src.api.routes.ask import router as ask_router
+from src.api.routes.health import router as health_router
 from src.config import Settings, get_settings
 from src.costs import BudgetedMessages, CostTracker, make_anthropic_client
 from src.embeddings import make_embedder, make_rate_limiter
@@ -45,3 +46,4 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="rag-hibrido", lifespan=lifespan)
 app.include_router(ask_router)
+app.include_router(health_router)
