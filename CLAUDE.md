@@ -65,8 +65,24 @@ tests/          espelha a estrutura de src/
 4. Reranking (top-50 → top-5)
 5. GraphRAG (extração de entidades/relações com structured output → Neo4j)
 6. CI no GitHub Actions: ruff, mypy, pytest, evals com limiar mínimo
+7. Integração: `Dockerfile` (sobe só com variáveis de ambiente; modelo do reranker na imagem
+   ou em volume; `data/cost_ledger.jsonl` em volume para o teto de orçamento valer entre
+   reinícios), `GET /health` → `{"status": "ok"}` sem depender do Neo4j, serviço de ingestão
+   para popular o Qdrant, e propagação do header `traceparent` (W3C) para o Langfuse
 
 Não pular fases. Não começar uma fase sem a anterior medida.
+
+## Integração futura (Projetos 2 e 3)
+
+Este serviço será consumido pelo Projeto 3 (sistema multiagente) como tool de consulta aos
+documentos corporativos, ao lado do Projeto 2 (servidor MCP SQL), num docker-compose
+integrado com tracing Langfuse entre serviços.
+
+- O contrato do `/ask` é público: não renomear nem remover campos (acrescentar campo opcional
+  pode). Mudança incompatível só em `/v2/ask`, mantendo a anterior. Os erros fazem parte do
+  contrato: 429 (orçamento esgotado) e 503 com `Retry-After` (limite da API de embeddings).
+- Endereços (Qdrant, Neo4j) só via `src/config.py`/variáveis de ambiente (ex.: `QDRANT_URL=http://qdrant:6333`).
+  A porta da API vem de `PORT` no comando do container.
 
 ## Chaves e custos
 
