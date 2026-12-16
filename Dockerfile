@@ -1,5 +1,5 @@
 # API image: runs from environment variables only (QDRANT_URL, NEO4J_URL, PORT and the
-# keys RAG_ANTHROPIC_API_KEY / EMBEDDINGS_API_KEY). Also used by the compose `ingest` job.
+# keys RAG_ANTHROPIC_API_KEY / EMBEDDINGS_API_KEY). Also used by the compose `rag-ingest` job.
 #   docker compose --profile app up -d --build
 FROM python:3.12-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \

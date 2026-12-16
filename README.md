@@ -264,9 +264,9 @@ Neo4j).
 docker compose --profile app up -d --build
 ```
 
-Sobe o Qdrant e o Neo4j, roda a ingestão uma vez (serviço `ingest`, vetores do cache, sem custo)
-e então a API na porta `PORT` (padrão 8001). A imagem já traz o modelo do reranker. Ela tem
-cerca de 3 GB, e o primeiro build leva alguns minutos. As chaves vêm das variáveis de ambiente
+Sobe o Qdrant e o Neo4j, roda a ingestão uma vez (serviço `rag-ingest`, vetores do cache, sem
+custo) e então a API (serviço `rag-api`) na porta `PORT` (padrão 8001). A imagem já traz o
+modelo do reranker. Ela tem cerca de 3 GB, e o primeiro build leva alguns minutos. As chaves vêm das variáveis de ambiente
 do host. O `data/cost_ledger.jsonl` é montado no container, então o teto de orçamento conta o
 que os scripts locais já gastaram e continua valendo depois de reiniciar.
 

@@ -2,19 +2,21 @@
 # Neo4j needs a 4-core codespace.
 #
 # `docker compose up -d` starts only the databases (local development with uvicorn).
+# Every name has the rag- prefix: an integrated compose (`include:`) with projects 2 and 3
+# merges all services and volumes into one namespace.
 # The `app` profile also builds the API image, ingests the documents and serves /ask:
 #   docker compose --profile app up -d --build
 services:
-  qdrant:
+  rag-qdrant:
     image: qdrant/qdrant:v1.20.4
     ports:
       - "6333:6333"  # REST
       - "6334:6334"  # gRPC
     volumes:
-      - qdrant_storage:/qdrant/storage
+      - rag_qdrant_storage:/qdrant/storage
     restart: unless-stopped
 
-  neo4j:
+  rag-neo4j:
     image: neo4j:2026.11.0-community
     ports:
       # Bound to localhost only: authentication is off for local development, so the
@@ -27,25 +29,25 @@ services:
       NEO4J_server_memory_heap_max__size: 1g
       NEO4J_server_memory_pagecache_size: 256m
     volumes:
-      - neo4j_data:/data
+      - rag_neo4j_data:/data
     restart: unless-stopped
 
   # One-off job: fills Qdrant from data/raw (vectors from the committed cache, no cost).
-  ingest:
+  rag-ingest:
     profiles: [app]
     image: rag-hibrido:latest
     build: .
     command: >-
       sh -c "python -m scripts.wait_for_services qdrant && python -m src.ingest data/raw"
     environment:
-      QDRANT_URL: http://qdrant:6333
+      QDRANT_URL: http://rag-qdrant:6333
       EMBEDDINGS_API_KEY:  # only needed for documents missing from the cache
     volumes:
       - ./data/cost_ledger.jsonl:/app/data/cost_ledger.jsonl
     depends_on:
-      - qdrant
+      - rag-qdrant
 
-  api:
+  rag-api:
     profiles: [app]
     image: rag-hibrido:latest
     build: .
@@ -53,8 +55,8 @@ services:
       - "${PORT:-8001}:${PORT:-8001}"
     environment:
       PORT: ${PORT:-8001}
-      QDRANT_URL: http://qdrant:6333
-      NEO4J_URL: bolt://neo4j:7687
+      QDRANT_URL: http://rag-qdrant:6333
+      NEO4J_URL: bolt://rag-neo4j:7687
       RAG_ANTHROPIC_API_KEY:  # passed through from the host (Codespaces secrets)
       EMBEDDINGS_API_KEY:
       # Tracing (optional): spans go to this OTLP/HTTP endpoint, e.g. Langfuse's
@@ -76,10 +78,10 @@ services:
       start_period: 30s
       retries: 3
     depends_on:
-      ingest:
+      rag-ingest:
         condition: service_completed_successfully
     restart: unless-stopped
 
 volumes:
-  qdrant_storage:
-  neo4j_data:
+  rag_qdrant_storage:
+  rag_neo4j_data:

@@ -83,8 +83,9 @@ integrado com tracing Langfuse entre serviços.
 - O contrato do `/ask` é público: não renomear nem remover campos (acrescentar campo opcional
   pode). Mudança incompatível só em `/v2/ask`, mantendo a anterior. Os erros fazem parte do
   contrato: 429 (orçamento esgotado) e 503 com `Retry-After` (limite da API de embeddings).
-- Endereços (Qdrant, Neo4j) só via `src/config.py`/variáveis de ambiente (ex.: `QDRANT_URL=http://qdrant:6333`).
+- Endereços (Qdrant, Neo4j) só via `src/config.py`/variáveis de ambiente (ex.: `QDRANT_URL=http://rag-qdrant:6333`).
   A porta da API vem de `PORT` no comando do container.
+- Serviços e volumes do compose levam o prefixo `rag-`/`rag_` (`rag-api`, `rag-ingest`, `rag-qdrant`, `rag-neo4j`): no compose integrado (`include:`) os três projetos dividem o mesmo espaço de nomes.
 
 ## Chaves e custos
 
