@@ -2,12 +2,14 @@ import pytest
 from qdrant_client import QdrantClient
 
 from src.config import Settings
+from src.graph_db import EntityInfo, Neighborhood
 from src.ingest.indexing import index_chunks
 from src.retrieval import factory
 from src.retrieval.factory import RETRIEVERS, build_retriever
 from src.retrieval.sparse import SparseRetriever
 from tests.src.conftest import FakeEmbedder
 from tests.src.ingest.test_indexing import chunk
+from tests.src.retrieval.test_graph import FakeGraphStore
 from tests.src.retrieval.test_rerank import KeywordCrossEncoder
 
 CHUNKS = [
@@ -44,6 +46,9 @@ def test_factory_builds_every_variant(
     client: QdrantClient, settings: Settings, name: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(factory, "get_cross_encoder", lambda _settings: KeywordCrossEncoder())
+    policy = EntityInfo("policy:POL-RH-01", "policy", "Política de Férias", ("férias",))
+    store = FakeGraphStore([policy], Neighborhood(about={policy.key: ["pol-rh-01"]}))
+    monkeypatch.setattr(factory, "get_graph_store", lambda _settings: store)
     results = build_retriever(name, client, FakeEmbedder(), settings).retrieve("férias", k=2)
     assert results
     assert len(results) <= 2
@@ -51,4 +56,4 @@ def test_factory_builds_every_variant(
 
 def test_factory_rejects_unknown_name(client: QdrantClient, settings: Settings) -> None:
     with pytest.raises(ValueError, match="unknown retriever"):
-        build_retriever("graph", client, FakeEmbedder(), settings)
+        build_retriever("nope", client, FakeEmbedder(), settings)

@@ -177,6 +177,20 @@ def git_commit() -> str:
     return out.stdout.strip()
 
 
+def graph_config(settings: Settings) -> dict[str, Any]:
+    return {
+        "extraction_model": settings.extraction_model,
+        "extraction_effort": settings.extraction_effort,
+        "hop1_weight": settings.graph_hop1_weight,
+        "neighbor_weight": settings.graph_neighbor_weight,
+        "hop2_weight": settings.graph_hop2_weight,
+        "hub_types": list(settings.graph_hub_types),
+        "cue_boost": settings.graph_cue_boost,
+        "candidates": settings.graph_candidates,
+        "chunks_per_doc": settings.graph_chunks_per_doc,
+    }
+
+
 def run_config(settings: Settings, retriever: str, generation: bool) -> dict[str, Any]:
     return {
         "retriever": retriever,
@@ -186,6 +200,7 @@ def run_config(settings: Settings, retriever: str, generation: bool) -> dict[str
         "bm25_b": settings.bm25_b if not retriever.startswith("dense") else None,
         "rerank_model": settings.rerank_model if retriever.endswith("_rerank") else None,
         "rerank_candidates": settings.rerank_candidates if retriever.endswith("_rerank") else None,
+        "graph": graph_config(settings) if "graph" in retriever else None,
         "embeddings_model": settings.embeddings_model,
         "embeddings_dim": settings.embeddings_dim,
         "chunk_max_chars": settings.chunk_max_chars,
