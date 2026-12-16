@@ -318,8 +318,12 @@ Cada execução grava um JSON em `evals/results/` e imprime o custo da execuçã
 
 ## Integração contínua
 
-A cada push e pull request, o [GitHub Actions](.github/workflows/ci.yml) roda, **sem segredos e
-sem nenhuma chamada paga**:
+A cada push e pull request, o [GitHub Actions](.github/workflows/ci.yml) roda, **sem chaves de
+API e sem nenhuma chamada paga**. Os únicos secrets são `DOCKERHUB_USERNAME` e
+`DOCKERHUB_TOKEN` (um access token de leitura do Docker Hub): sem login, os runners compartilham
+o limite de downloads anônimos e o pull das imagens do Neo4j e do Qdrant falha com
+`429 Too Many Requests`. Num fork, cadastre os dois em *Settings → Secrets and variables →
+Actions*.
 
 1. `ruff check`, `ruff format --check`, `mypy` (strict) e `pytest`, com o Neo4j como serviço
    para os testes de integração do grafo;

@@ -1,6 +1,7 @@
 # Lint, types, tests and a retrieval quality gate.
-# No secrets and no paid calls: embeddings come from data/embeddings/cache.npz, the
-# reranker runs locally and the gate measures retrieval only (no LLM).
+# No API keys and no paid calls: embeddings come from data/embeddings/cache.npz, the
+# reranker runs locally and the gate measures retrieval only (no LLM). The only secrets
+# are DOCKERHUB_USERNAME / DOCKERHUB_TOKEN, to pull the service images.
 name: CI
 
 on:
@@ -22,6 +23,11 @@ jobs:
     services:
       neo4j:  # integration tests in tests/src/test_graph_db.py
         image: neo4j:2026.11.0-community
+        # Authenticated pulls: anonymous ones from shared runner IPs hit Docker Hub's rate
+        # limit ("429 Too Many Requests"). Read-only access token from hub.docker.com.
+        credentials:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
         env:
           NEO4J_AUTH: none
         ports:
@@ -47,6 +53,11 @@ jobs:
     services:
       qdrant:
         image: qdrant/qdrant:v1.20.4
+        # Authenticated pulls: anonymous ones from shared runner IPs hit Docker Hub's rate
+        # limit ("429 Too Many Requests"). Read-only access token from hub.docker.com.
+        credentials:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
         ports:
           - 6333:6333
     steps:
