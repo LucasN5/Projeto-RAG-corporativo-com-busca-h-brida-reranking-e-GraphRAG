@@ -14,6 +14,20 @@ ganho medido** por um conjunto de avaliações (evals) sobre perguntas com respo
 
 ## Exemplo
 
+A API respondendo pela interface do Swagger (`/docs`): a pergunta exige juntar dois documentos,
+e cada afirmação da resposta cita o documento de onde veio.
+
+![Pergunta ao /ask pelo Swagger: a resposta cita comunicado-m09 e comunicado-contrato-c04](docs/media/ask-swagger.gif)
+
+<details>
+<summary>Resposta completa (print)</summary>
+
+![Resposta JSON do /ask com answer, citations e confidence 0,957](docs/media/ask-response.png)
+
+</details>
+
+Ou pelo terminal:
+
 ```bash
 curl -s -X POST localhost:8001/ask -H 'Content-Type: application/json' \
   -d '{"question": "Qual é o fornecedor do contrato C07?"}'
@@ -122,6 +136,11 @@ ficou como **variante opcional** (`RETRIEVER=hybrid_graph_rerank`), e o padrão 
 grafo. A primeira versão do grafo não ajudava; o ganho veio de normalizar a ativação pelo grau
 dos nós (hubs como uma área inteira não inundam a lista) e de priorizar as relações citadas na
 pergunta. Com só 7 perguntas multi-hop, o resultado é indicativo, não definitivo.
+
+O grafo no Neo4j Browser: contratos aprovados por Carlos Eduardo Lima e seus fornecedores, o
+caminho que responde a uma das perguntas multi-hop.
+
+![Grafo no Neo4j: Carlos Eduardo Lima ligado a 7 contratos por APPROVED_BY e cada contrato ao fornecedor por SUPPLIED_BY](docs/media/graph-neo4j.png)
 
 Os resultados completos de cada execução, pergunta a pergunta, estão em `evals/results/`.
 
@@ -263,6 +282,8 @@ sem nenhuma chamada paga**:
 As evals de geração (resposta + juiz) custam ~US$ 0,02 por execução e ficam fora da CI: rodam
 localmente, e o resultado é commitado em `evals/results/` junto com a mudança que avaliam.
 
+![Execução do GitHub Actions: jobs "ruff, mypy, pytest" e "retrieval quality gate" aprovados](docs/media/ci-run.png)
+
 ## Custos e limites
 
 Os limites ficam em `src/config.py` e podem ser trocados por variável de ambiente:
@@ -294,9 +315,14 @@ evals/          golden dataset, métricas, juiz LLM, qualidade do grafo, gate da
 data/           mundo fictício (world.json), documentos gerados (raw/), cache da extração
                 (graph/) e cache de embeddings (embeddings/)
 .github/        workflow da CI
-scripts/        geração do mundo, dos documentos e do golden dataset
+scripts/        geração do mundo, dos documentos e do golden dataset; capturas do README
+docs/media/     prints e GIF do README (scripts/capture_media.py)
 tests/          testes (espelham src/ e evals/)
 ```
 
 Os documentos e o golden dataset já estão no repositório. Os scripts em `scripts/` só são
 necessários para gerá-los de novo.
+
+As imagens deste README são capturadas do projeto rodando, com a API e o Neo4j no ar:
+`uv run --with playwright python -m scripts.capture_media` (o Playwright não é dependência do
+projeto; a captura do Swagger faz uma pergunta real, ~US$ 0,001).

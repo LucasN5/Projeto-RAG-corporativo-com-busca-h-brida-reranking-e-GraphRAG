@@ -56,6 +56,11 @@ python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
 
+[[tool.mypy.overrides]]
+# scripts/capture_media.py runs with `uv run --with playwright`; not a project dependency.
+module = ["playwright.*"]
+ignore_missing_imports = true
+
 [tool.uv]
 # tokenizers 1.0.0 (pulled by voyageai) ships no wheel for linux x86_64.
 constraint-dependencies = ["tokenizers<1.0"]

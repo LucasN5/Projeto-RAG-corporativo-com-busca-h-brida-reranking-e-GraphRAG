@@ -28,6 +28,7 @@ uv run python -m evals.run               # roda evals e grava em evals/results/
 uv run python -m evals.graph_quality     # qualidade do grafo extraído vs. world.json
 uv run python -m evals.gate               # gate da CI: busca vs. eval_gate_min (sem custo)
 uv run python -m scripts.export_embedding_cache  # atualiza o cache de embeddings a partir do Qdrant
+uv run --with playwright python -m scripts.capture_media  # prints/GIF do README (API e Neo4j no ar)
 ```
 
 ## Estrutura
