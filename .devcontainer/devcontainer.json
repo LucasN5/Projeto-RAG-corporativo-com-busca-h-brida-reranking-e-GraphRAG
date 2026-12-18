@@ -2,7 +2,7 @@
   "name": "rag-hibrido",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+    "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false }
   },
   "postCreateCommand": "curl -LsSf https://astral.sh/uv/0.13.14/install.sh | sh && ~/.local/bin/uv sync",
   "forwardPorts": [8001, 6333, 7474, 7687],
